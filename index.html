@@ -163,13 +163,15 @@
     font-size: 0.88rem; margin: 10px 0; line-height: 1.4; flex: 1;
   }
   .card-art {
-    width: 100%; flex: 1 1 auto; min-height: 310px; height: auto;
+    width: 104%; margin-left: -2%; flex: 1 1 auto; min-height: 350px; height: auto;
     object-fit: contain; image-rendering: auto;
-    background: radial-gradient(circle at 50% 50%, rgba(240,192,90,0.16), rgba(14,10,7,0.94));
-    border: 1px solid var(--line); border-radius: 8px; margin: 6px 0 8px;
+    background: transparent;
+    border: none; border-radius: 8px; margin-top: 4px; margin-bottom: 10px;
+    mix-blend-mode: lighten;
+    cursor: zoom-in;
   }
   .tile-art { width: 48px; height: 48px; object-fit: contain; float: right; margin-left: 4px; image-rendering: pixelated; }
-  .vm-art { width: 120px; height: 120px; object-fit: contain; display: block; margin: 0 auto 8px; }
+  .vm-art { width: min(520px, 86vw); max-height: 74dvh; height: auto; object-fit: contain; display: block; margin: 0 auto 12px; background: transparent; border: none; }
   .viewer-mod {
     background: #14222b; border: 1px solid var(--eff-blue); color: #bceeff;
     border-radius: 6px; padding: 8px; font-size: 0.78rem; margin-bottom: 8px; text-align: left;
@@ -1258,9 +1260,6 @@
         <div class="row between" id="v-stats" style="font-weight:900;color:var(--gold);font-size:1.05rem;"></div>
         <div id="v-mods" class="viewer-mod" style="display:none;"></div>
         <div class="viewer-desc" id="v-desc" style="display:none;"></div>
-        <div class="row" style="margin-top:auto; margin-bottom:6px;">
-          <button type="button" class="small" style="flex:1;" id="v-edit">✎ Edit Card</button>
-        </div>
         <div class="row">
           <button type="button" class="ok" style="flex:1;" id="v-add">+ Add</button>
           <button type="button" style="flex:1;" id="v-rem">- Remove</button>
@@ -1313,7 +1312,7 @@
 
 <div id="phase-banner" class="banner-overlay"><div class="banner-box"><div class="banner-title" id="pb-title">TURN 1</div><div class="banner-sub" id="pb-sub">MAIN PHASE 1</div></div></div>
 <div id="modal" class="modal-bg"><div class="modal-card"><h3 id="m-title">Notice</h3><div id="m-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div id="m-extra"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="m-ok">OK</button></div></div></div>
-<div id="view-modal" class="modal-bg" style="z-index:130;"><div class="modal-card"><h3 id="vm-title">Card</h3><img id="vm-art" class="vm-art" alt="" style="display:none;" /><div id="vm-mods" class="viewer-mod" style="display:none;"></div><div id="vm-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="vm-ok">Close</button></div></div></div>
+<div id="view-modal" class="modal-bg" style="z-index:130;"><div class="modal-card" style="max-width:640px;width:min(94vw,640px);"><h3 id="vm-title">Card</h3><img id="vm-art" class="vm-art" alt="" style="display:none;" /><div id="vm-mods" class="viewer-mod" style="display:none;"></div><div id="vm-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="vm-ok">Close</button></div></div></div>
 <div id="acct-modal" class="modal-bg" style="z-index:135;">
   <div class="modal-card" style="max-width:460px;text-align:left;">
     <div class="row between"><h3 style="margin:0;">Account &amp; Friends</h3><span class="pill">COMING SOON</span></div>
@@ -2210,14 +2209,21 @@
     $("v-stats").textContent = (c.type === "monster" || c.type === "bind") ? ("ATK " + c.atk + "  /  DEF " + c.def) : "";
     $("v-mods").style.display = "none";
     if (artUrl) {
+      const imgHtml = '<img class="card-art" src="' + artUrl + '" alt="' + c.name + '" title="Click or tap to zoom">';
+      let insertedArt = null;
       if (descEl) {
         descEl.style.display = "none";
         descEl.textContent = "";
-        descEl.insertAdjacentHTML("beforebegin", '<img class="card-art" src="' + artUrl + '" alt="' + c.name + '">');
+        descEl.insertAdjacentHTML("beforebegin", imgHtml);
+        insertedArt = descEl.previousElementSibling;
       } else {
         const anchor = $("v-stats");
-        if (anchor) anchor.insertAdjacentHTML("afterend", '<img class="card-art" src="' + artUrl + '" alt="' + c.name + '">');
+        if (anchor) {
+          anchor.insertAdjacentHTML("afterend", imgHtml);
+          insertedArt = anchor.nextElementSibling;
+        }
       }
+      if (insertedArt) insertedArt.onclick = () => viewCardPopup(c, null);
     } else if (descEl) {
       descEl.style.display = "";
       descEl.textContent = c.desc || "";
@@ -2232,52 +2238,7 @@
     }
   }
 
-  $("v-edit").onclick = () => {
-    const c = byId(viewId); if (!c) return;
-    const isMonLike = c.type === "monster" || c.type === "bind";
-    const curRng = c.range || "melee";
-    const wrap = document.createElement("div");
-    wrap.innerHTML =
-      '<div class="edit-grid">' +
-      '<div><label>Name</label><input id="ed-name" value="' + c.name.replace(/"/g, "&quot;") + '" /></div>' +
-      (isMonLike
-        ? '<div><label>Attribute</label><select id="ed-attr">' + ATTRS.map(a => '<option value="' + a + '"' + (c.attr === a ? " selected" : "") + '>' + a + '</option>').join("") + '</select></div>' +
-          '<div><label>Range</label><select id="ed-range">' + RANGE_TIERS.map(r => '<option value="' + r + '"' + (curRng === r ? " selected" : "") + '>' + r.toUpperCase() + '</option>').join("") + '</select></div>' +
-          '<div><label>Type</label><input id="ed-class" list="ygo-types-list" value="' + c.cardClass + '" /><datalist id="ygo-types-list">' + YGO_TYPES.map(t => '<option value="' + t + '">').join("") + '</datalist></div>' +
-          '<div><label>Level</label><input id="ed-lv" type="number" min="1" max="12" value="' + c.lv + '" /></div>' +
-          '<div><label>ATK</label><input id="ed-atk" type="number" min="0" value="' + c.atk + '" /></div>' +
-          '<div><label>DEF</label><input id="ed-def" type="number" min="0" value="' + c.def + '" /></div>'
-        : '<div><label>Subtype</label><input id="ed-class" value="' + c.cardClass + '" /></div>') +
-      '</div>' +
-      '<div style="text-align:left;margin-top:8px;"><label style="font-size:0.72rem;color:var(--gold);font-weight:700;">Effect / Description</label><textarea id="ed-desc" rows="3">' + c.desc + '</textarea></div>' +
-      '<div class="row" style="justify-content:center;margin-top:10px;">' +
-      '<button type="button" class="ok" id="ed-save">Save Changes</button>' +
-      '<button type="button" class="surr-btn" id="ed-reset">Reset Default</button>' +
-      '</div>';
-    modal("Edit Card: " + c.id, "Changes save locally in your browser.", wrap, true);
-    $("ed-save").onclick = () => {
-      const ov = { name: $("ed-name").value.trim() || c.name, cardClass: $("ed-class").value.trim() || c.cardClass, desc: $("ed-desc").value.trim() };
-      if (isMonLike) {
-        ov.attr = $("ed-attr").value;
-        ov.range = $("ed-range").value;
-        ov.lv = Math.max(1, Math.min(12, Number($("ed-lv").value) || c.lv));
-        ov.atk = Math.max(0, Number($("ed-atk").value) || 0);
-        ov.def = Math.max(0, Number($("ed-def").value) || 0);
-      }
-      cardOverrides[c.id] = ov;
-      localStorage.setItem(CARD_OVERRIDES_KEY, JSON.stringify(cardOverrides));
-      CARDS = rebuildCards();
-      closeModal(); renderDB();
-    };
-    $("ed-reset").onclick = () => {
-      delete cardOverrides[c.id];
-      localStorage.setItem(CARD_OVERRIDES_KEY, JSON.stringify(cardOverrides));
-      CARDS = rebuildCards();
-      closeModal(); renderDB();
-    };
-  };
-
-  function renderDB() {
+    function renderDB() {
     const slots = $("db-slots"); slots.innerHTML = "";
     allDecks().forEach((d, idx) => {
       const b = document.createElement("button"); b.type = "button"; b.style.textAlign = "left";
