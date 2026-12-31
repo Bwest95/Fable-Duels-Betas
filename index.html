@@ -182,7 +182,7 @@
   }
 
   .center-card { max-width: 720px; margin: 18px auto; }
-  .deck-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; max-height: 55dvh; overflow-y: auto; padding-right: 4px; }
+  .deck-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; }
   .deck-opt {
     background: var(--panel2); border: 2px solid var(--line); border-radius: 8px; padding: 10px; cursor: pointer;
   }
@@ -521,7 +521,7 @@
   }
 
   .center-card { max-width: 720px; margin: 18px auto; }
-  .deck-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; max-height: 55dvh; overflow-y: auto; padding-right: 4px; }
+  .deck-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; }
   .deck-opt {
     background: var(--panel2); border: 2px solid var(--line); border-radius: 8px; padding: 10px; cursor: pointer;
   }
@@ -831,25 +831,13 @@
     html, body {
       width: 100%;
       max-width: 100vw;
-      min-height: 100dvh;
-      height: auto;
-      margin: 0;
-      padding: 2px;
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
-    body:has(#s-duel.active) {
       height: 100dvh;
       max-height: 100dvh;
+      margin: 0;
+      padding: 2px;
       overflow: hidden;
     }
-    .wrap {
-      width: 100%;
-      max-width: 100%;
-      margin: 0;
-      display: block;
-    }
-    #s-duel.active, #s-duel .duel-layout, #s-duel .duel-wrap {
+    .wrap, #s-duel.active, #s-duel .duel-layout, #s-duel .duel-wrap {
       width: 100%;
       max-width: 100%;
       height: 100%;
@@ -1045,6 +1033,16 @@
     background-repeat: no-repeat !important;
   }
 
+
+  /* Restore dark Fable Duel background across html, body, and all screens */
+  html, body {
+    background: radial-gradient(circle at 50% 0%, #2a1912, #0b0806 70%) fixed !important;
+    background-color: #0b0806 !important;
+    color: var(--text);
+  }
+  .screen, .wrap {
+    background: transparent !important;
+  }
 </style>
 </head>
 <body>
@@ -4455,4 +4453,3 @@
 </script>
 </body>
 </html>
-fable-duel-wildfang-fables.html
