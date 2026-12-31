@@ -15,8 +15,10 @@
     --gold: #f0c05a; --text: #f6ede0; --muted: #b3a088;
     --mon: #6b3f1d; --bind: #4a236b; --spell: #195439; --trap: #5c192b; --red: #8f2222; --ok: #29945a;
     --eff-blue: #66d9ff;
+    --card-back-url: url("backcard.wepp");
   }
   *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  <img src="Astral Oracle.jpeg">
   body {
     margin: 0; font-family: system-ui, -apple-system, sans-serif;
     background: radial-gradient(circle at 50% 0%, #2a1912, #0b0806 70%);
@@ -131,19 +133,17 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
-    image-rendering: pixelated;
-  }
+    }
   .c-back.old-unused {
     background: #140e0b; border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
-    image-rendering: pixelated;
     display: flex; flex-direction: column; justify-content: space-between;
   }
   .c-tile.selected { outline: 3px solid var(--gold); }
@@ -282,17 +282,8 @@
     min-height: 36px; margin-bottom: 6px; padding: 4px 8px;
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
-  .opp-card-back {
-    width: 24px; height: 34px; border-radius: 4px;
-    background-color: #140e0b;
-    background-image: url("backcard.webp"), url("backcard.webp"), url("backcard.wepp"), linear-gradient(145deg, #3b2416, #140e0b);
-    background-size: cover, cover, auto;
-    background-position: center, center, center;
-    background-repeat: no-repeat;
-    border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    image-rendering: pixelated;
-  }
-  .opp-card-back { background-size: contain !important; background-position: center !important; background-repeat: no-repeat !important; }
+  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
   .board-half { background: #140f0c; border: 2px solid #4d3821; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
   .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
   .zrow:last-child { margin-bottom: 0; }
@@ -412,7 +403,7 @@
     #s-duel .lp-bar button.small { padding: 2px 5px; font-size: 0.6rem; }
     #s-duel .lp-val { font-size: 0.84rem; }
     #s-duel .opp-hand-bar { min-height: 20px; margin-bottom: 0; padding: 2px 5px; gap: 2px; flex-shrink: 0; }
-    #s-duel .opp-card-back { width: 13px; height: 18px; }
+    #s-duel .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
     #s-duel .opp-hand-bar .muted { font-size: 0.64rem; }
     #s-duel .board-half { padding: 2px; margin-bottom: 0; border-radius: 6px; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: stretch; gap: 2px; }
     #s-duel .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; margin-bottom: 0; flex: 1 1 0; min-height: 0; }
@@ -472,19 +463,17 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
-    image-rendering: pixelated;
-  }
+    }
   .c-back.old-unused {
     background: #140e0b; border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
-    image-rendering: pixelated;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
   }
   .c-tile.selected { outline: 3px solid var(--gold); }
@@ -621,14 +610,8 @@
     min-height: 36px; margin-bottom: 6px; padding: 4px 8px;
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
-  .opp-card-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
-    image-rendering: pixelated;
-    width: 24px; height: 34px; border-radius: 4px;
-    background: linear-gradient(145deg, #3b2416, #140e0b);
-    border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-  }
-  .opp-card-back { background-size: contain !important; background-position: center !important; background-repeat: no-repeat !important; }
+  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
   .board-half { background: #140f0c; border: 2px solid #4d3821; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
   .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
   .zrow:last-child { margin-bottom: 0; }
@@ -748,7 +731,7 @@
     #s-duel .lp-bar button.small { padding: 2px 6px; font-size: 0.64rem; }
     #s-duel .lp-val { font-size: 0.92rem; }
     #s-duel .opp-hand-bar { min-height: 22px; margin-bottom: 0; padding: 2px 6px; gap: 3px; flex-shrink: 0; }
-    #s-duel .opp-card-back { width: 14px; height: 20px; }
+    #s-duel .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
     #s-duel .opp-hand-bar .muted { font-size: 0.68rem; }
     #s-duel .board-half { padding: 2px; margin-bottom: 0; border-radius: 6px; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: stretch; gap: 2px; }
     #s-duel .zrow { gap: 2px; margin-bottom: 0; flex: 1 1 0; min-height: 0; }
@@ -795,7 +778,7 @@
 
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     overflow: hidden;
     position: relative;
     display: flex;
@@ -1027,22 +1010,12 @@
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
     background-color: #140e0b !important;
-    background-image: url("backcard.wepp"), url("backcard.webp") !important;
+    background-image: url("backcard.wepp") !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
   }
 
-
-  /* Restore dark Fable Duel background across html, body, and all screens */
-  html, body {
-    background: radial-gradient(circle at 50% 0%, #2a1912, #0b0806 70%) fixed !important;
-    background-color: #0b0806 !important;
-    color: var(--text);
-  }
-  .screen, .wrap {
-    background: transparent !important;
-  }
 </style>
 </head>
 <body>
@@ -1850,7 +1823,7 @@
   };
 
   const CARD_BACK_ART = "backcard.wepp";
-  const SPRITES = { m21: "Solar arcanist.jpeg" };
+  const SPRITES = { m21: "Solar arcanist.jpeg", s1: "Greedy Satchel.png" };
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" || c.id === "t44" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
@@ -3886,7 +3859,7 @@
     const sunrootP2 = G.p2.mon.some(m => m && !m.faceDown && m.id === "cb34");
     if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
     G.p2.mon.forEach(m => { if (m && !m.faceDown && m.id === "t8" && m.normalSummoned && (m.drawGrowthTicks || 0) < 3) m.drawGrowthTicks = (m.drawGrowthTicks || 0) + 1; });
-    const anims = []; if (G.p2.deck.length) { const dr = G.p2.deck.pop(); G.p2.hand.push(dr); anims.push({ kind: "draw", uid: dr.uid }); }
+    const anims = []; if (G._p2DrawTurn !== G.turn && G.p2.deck.length) { G._p2DrawTurn = G.turn; const dr = G.p2.deck.pop(); G.p2.hand.push(dr); anims.push({ kind: "draw", uid: dr.uid }); }
     waitingForTrap = false; pendingFlipPause = false; addLog("Draw Phase • drew a card.", G.p2.name, "p2"); sync({ title: "TURN " + G.turn, sub: "YOUR TURN • DRAW & MAIN PHASE 1" }, anims); renderDuel();
     showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + " • DRAW & MAIN PHASE 1", () => { if (isSolo && G && !G.over) scheduleAITurn(); });
   }
@@ -3985,8 +3958,8 @@
     if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (defC.id === "cb32") { defC.flipTriggered = false; } if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
     finishPair();
   }
-  function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; } }); G.p1.mon.forEach(m => { if (m && !m.faceDown && m.id === "t8" && m.normalSummoned && (m.drawGrowthTicks || 0) < 3) m.drawGrowthTicks = (m.drawGrowthTicks || 0) + 1; });
-    if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); if (G.p1.mon.some(m => m && !m.faceDown && m.id === "x18")) { G.p1.lp += 200; G.p1.skipMain2Turn = G.turn; addLog("Pyre-Draw Revenant gained +200 LP (Main Phase 2 will be skipped).", G.p1.name, "p1"); } } const sunrootP1 = G.p1.mon.some(m => m && !m.faceDown && m.id === "cb34"); if (sunrootP1) { const gain = G.p1.mon.filter(Boolean).length * 50; G.p1.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p1.name, "p1"); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
+  function endAITurn() { if (!isSolo || !G || G.over || G.active !== "p2" || G._aiEndedTurn === G.turn) return; G._aiEndedTurn = G.turn; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; } }); G.p1.mon.forEach(m => { if (m && !m.faceDown && m.id === "t8" && m.normalSummoned && (m.drawGrowthTicks || 0) < 3) m.drawGrowthTicks = (m.drawGrowthTicks || 0) + 1; });
+    if (G._p1DrawTurn !== G.turn && G.p1.deck.length) { G._p1DrawTurn = G.turn; const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); if (G.p1.mon.some(m => m && !m.faceDown && m.id === "x18")) { G.p1.lp += 200; G.p1.skipMain2Turn = G.turn; addLog("Pyre-Draw Revenant gained +200 LP (Main Phase 2 will be skipped).", G.p1.name, "p1"); } } const sunrootP1 = G.p1.mon.some(m => m && !m.faceDown && m.id === "cb34"); if (sunrootP1) { const gain = G.p1.mon.filter(Boolean).length * 50; G.p1.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p1.name, "p1"); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
 
   function renderDuel() {
     if (!G) return; const mine = G.active === "p1";
@@ -4446,10 +4419,9 @@
     const savedCfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
     if (savedCfg) initFirebaseFromConfig(savedCfg);
   } catch (_) {}
-
-
   window.addEventListener("beforeunload", notifyMatchLeave);
 })();
 </script>
 </body>
 </html>
+fable-duel-wildfang-fables.html
