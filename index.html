@@ -1020,6 +1020,19 @@
     .zone, #s-duel .zone { height: 104px !important; }
     .mode-emblem { font-size: 0.56rem; top: 2px; left: 2px; padding: 1px 2px; }
   }
+
+  .c-back,
+  .c-own-facedown,
+  .opp-card-back,
+  .zone .c-tile.c-back,
+  .zone .c-tile.c-own-facedown {
+    background-color: #140e0b !important;
+    background-image: url("backcard.wepp"), url("backcard.webp") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+  }
+
 </style>
 </head>
 <body>
@@ -1826,7 +1839,7 @@
     x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"],
   };
 
-  const CARD_BACK_ART = "backcard.webp";
+  const CARD_BACK_ART = "backcard.wepp";
   const SPRITES = { m21: "Solar arcanist.jpeg" };
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" || c.id === "t44" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
@@ -4423,6 +4436,7 @@
     const savedCfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
     if (savedCfg) initFirebaseFromConfig(savedCfg);
   } catch (_) {}
+
 
   window.addEventListener("beforeunload", notifyMatchLeave);
 })();
