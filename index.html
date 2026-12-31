@@ -131,7 +131,7 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
     image-rendering: pixelated;
@@ -141,7 +141,7 @@
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
     image-rendering: pixelated;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -283,12 +283,14 @@
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
   .opp-card-back {
-    image-rendering: pixelated;
-    background: #140e0b url("backcard.wepp") center/cover no-repeat;
-    image-rendering: pixelated;
     width: 24px; height: 34px; border-radius: 4px;
-    background: linear-gradient(145deg, #3b2416, #140e0b);
+    background-color: #140e0b;
+    background-image: url("backcard.webp"), url("backcard.webp"), url("backcard.wepp"), linear-gradient(145deg, #3b2416, #140e0b);
+    background-size: cover, cover, auto;
+    background-position: center, center, center;
+    background-repeat: no-repeat;
     border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    image-rendering: pixelated;
   }
   .opp-card-back { background-size: contain !important; background-position: center !important; background-repeat: no-repeat !important; }
   .board-half { background: #140f0c; border: 2px solid #4d3821; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
@@ -470,7 +472,7 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
     image-rendering: pixelated;
@@ -480,7 +482,7 @@
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
     image-rendering: pixelated;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
@@ -620,7 +622,7 @@
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
   .opp-card-back {
-    background: #140e0b url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
     image-rendering: pixelated;
     width: 24px; height: 34px; border-radius: 4px;
     background: linear-gradient(145deg, #3b2416, #140e0b);
@@ -793,7 +795,7 @@
 
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
-    background: #140e0b url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
     overflow: hidden;
     position: relative;
     display: flex;
@@ -1824,7 +1826,7 @@
     x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"],
   };
 
-  const CARD_BACK_ART = "backcard.wepp";
+  const CARD_BACK_ART = "backcard.webp";
   const SPRITES = { m21: "Solar arcanist.jpeg" };
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" || c.id === "t44" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
