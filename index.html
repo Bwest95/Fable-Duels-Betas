@@ -15,7 +15,7 @@
     --gold: #f0c05a; --text: #f6ede0; --muted: #b3a088;
     --mon: #6b3f1d; --bind: #4a236b; --spell: #195439; --trap: #5c192b; --red: #8f2222; --ok: #29945a;
     --eff-blue: #66d9ff;
-    --card-back-url: url("data:image/svg+xml;utf8,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20280'><rect%20width='200'%20height='280'%20rx='14'%20fill='#1b130d'%20stroke='#c99a45'%20stroke-width='8'/><rect%20x='16'%20y='16'%20width='168'%20height='248'%20rx='8'%20fill='none'%20stroke='#f0c05a'%20stroke-width='2'%20stroke-opacity='0.65'/><polygon%20points='100,62%20152,140%20100,218%2048,140'%20fill='#281b12'%20stroke='#f0c05a'%20stroke-width='3'/><text%20x='100'%20y='134'%20text-anchor='middle'%20fill='#f0c05a'%20font-family='Georgia,serif'%20font-size='22'%20font-weight='900'>FABLE</text><text%20x='100'%20y='162'%20text-anchor='middle'%20fill='#f6ede0'%20font-family='Georgia,serif'%20font-size='20'%20font-weight='800'>DUEL</text></svg>");
+    --card-back-url: url("backcard.wepp");
   }
   *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -132,19 +132,17 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b var(--card-back-url), var(--card-back-url) center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
-    image-rendering: pixelated;
-  }
+    }
   .c-back.old-unused {
     background: #140e0b; border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b var(--card-back-url), var(--card-back-url) center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
-    image-rendering: pixelated;
     display: flex; flex-direction: column; justify-content: space-between;
   }
   .c-tile.selected { outline: 3px solid var(--gold); }
@@ -283,8 +281,8 @@
     min-height: 36px; margin-bottom: 6px; padding: 4px 8px;
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
-  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b var(--card-back-url) center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b var(--card-back-url) center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
   .board-half { background: #140f0c; border: 2px solid #4d3821; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
   .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
   .zrow:last-child { margin-bottom: 0; }
@@ -404,7 +402,7 @@
     #s-duel .lp-bar button.small { padding: 2px 5px; font-size: 0.6rem; }
     #s-duel .lp-val { font-size: 0.84rem; }
     #s-duel .opp-hand-bar { min-height: 20px; margin-bottom: 0; padding: 2px 5px; gap: 2px; flex-shrink: 0; }
-    #s-duel .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b var(--card-back-url) center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    #s-duel .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
     #s-duel .opp-hand-bar .muted { font-size: 0.64rem; }
     #s-duel .board-half { padding: 2px; margin-bottom: 0; border-radius: 6px; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: stretch; gap: 2px; }
     #s-duel .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; margin-bottom: 0; flex: 1 1 0; min-height: 0; }
@@ -464,19 +462,17 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b var(--card-back-url), var(--card-back-url) center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
-    image-rendering: pixelated;
-  }
+    }
   .c-back.old-unused {
     background: #140e0b; border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b var(--card-back-url), var(--card-back-url) center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
-    image-rendering: pixelated;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
   }
   .c-tile.selected { outline: 3px solid var(--gold); }
@@ -613,8 +609,8 @@
     min-height: 36px; margin-bottom: 6px; padding: 4px 8px;
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
-  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b var(--card-back-url) center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b var(--card-back-url) center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
   .board-half { background: #140f0c; border: 2px solid #4d3821; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
   .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
   .zrow:last-child { margin-bottom: 0; }
@@ -734,7 +730,7 @@
     #s-duel .lp-bar button.small { padding: 2px 6px; font-size: 0.64rem; }
     #s-duel .lp-val { font-size: 0.92rem; }
     #s-duel .opp-hand-bar { min-height: 22px; margin-bottom: 0; padding: 2px 6px; gap: 3px; flex-shrink: 0; }
-    #s-duel .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b var(--card-back-url) center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    #s-duel .opp-card-back { width: 24px; height: 34px; border-radius: 4px; background: #140e0b url("backcard.wepp") center/cover no-repeat; border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
     #s-duel .opp-hand-bar .muted { font-size: 0.68rem; }
     #s-duel .board-half { padding: 2px; margin-bottom: 0; border-radius: 6px; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: stretch; gap: 2px; }
     #s-duel .zrow { gap: 2px; margin-bottom: 0; flex: 1 1 0; min-height: 0; }
@@ -781,7 +777,7 @@
 
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
-    background: #140e0b var(--card-back-url), var(--card-back-url) center/cover no-repeat;
+    background: #140e0b url("backcard.wepp"), url("backcard.wepp") center/cover no-repeat;
     overflow: hidden;
     position: relative;
     display: flex;
@@ -1013,7 +1009,7 @@
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
     background-color: #140e0b !important;
-    background-image: var(--card-back-url) !important;
+    background-image: url("backcard.wepp") !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -1031,8 +1027,6 @@
         <button type="button" class="primary" id="go-solo">Solo Mode</button>
         <button type="button" id="go-2p">2P Mode</button>
         <button type="button" id="go-db">Deck Builder</button>
-        <button type="button" id="pick-cardback">Set Card Back Image</button>
-        <input type="file" id="cardback-file" accept="image/*" style="display:none;" />
         <button type="button" id="go-guide">How to Play &amp; Strategy</button>
         <button type="button" id="go-account">Account &amp; Friends</button>
         <button type="button" id="go-campaign" disabled>Campaign — Coming Soon</button>
@@ -4424,34 +4418,6 @@
     const savedCfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
     if (savedCfg) initFirebaseFromConfig(savedCfg);
   } catch (_) {}
-
-
-  const BACK_KEY = "fable_duel_cardback_v1";
-  function applySavedCardBack() {
-    try {
-      const saved = localStorage.getItem(BACK_KEY);
-      if (saved) document.documentElement.style.setProperty("--card-back-url", 'url("' + saved + '")');
-    } catch (_) {}
-  }
-  applySavedCardBack();
-  const pickBackBtn = $("pick-cardback"), backFileInput = $("cardback-file");
-  if (pickBackBtn && backFileInput) {
-    pickBackBtn.onclick = () => backFileInput.click();
-    backFileInput.onchange = e => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || "");
-        if (!dataUrl.startsWith("data:image/")) return;
-        try { localStorage.setItem(BACK_KEY, dataUrl); } catch (_) {}
-        document.documentElement.style.setProperty("--card-back-url", 'url("' + dataUrl + '")');
-        if (typeof renderDuel === "function" && G) renderDuel();
-        modal("Card Back Updated", "Your custom card back is now saved in this browser.");
-      };
-      reader.readAsDataURL(file);
-    };
-  }
   window.addEventListener("beforeunload", notifyMatchLeave);
 })();
 </script>
