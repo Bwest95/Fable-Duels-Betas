@@ -1082,6 +1082,100 @@
       background: #140e0b;
     }
   }
+
+  /* Universal mobile duel field fix (prevents overlap on short/in-app browser screens like Messenger) */
+  @media (max-width: 959px) {
+    html, body {
+      height: 100dvh !important;
+      max-height: none !important;
+    }
+    body:has(#s-duel.active) {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      padding: 4px !important;
+    }
+    #s-duel.active {
+      height: auto !important;
+      min-height: 100% !important;
+      max-height: none !important;
+      overflow: visible !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    #s-duel .duel-layout,
+    #s-duel .duel-wrap {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+    }
+    #s-duel .lp-bar,
+    #s-duel .opp-hand-bar,
+    #s-duel .status-line,
+    #s-duel .duel-wrap > .row,
+    #s-duel .duel-wrap > .panel {
+      flex-shrink: 0 !important;
+      position: relative !important;
+      z-index: 2 !important;
+    }
+    #s-duel .board-half {
+      flex: 0 0 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      padding: 3px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 3px !important;
+      overflow: hidden !important;
+    }
+    #s-duel .zrow {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 3px !important;
+      flex: 0 0 auto !important;
+      height: auto !important;
+      margin: 0 !important;
+    }
+    #s-duel .zone {
+      height: clamp(54px, 11dvh, 92px) !important;
+      min-height: 54px !important;
+      max-height: 92px !important;
+      overflow: hidden !important;
+    }
+    #s-duel .hand-bar {
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 4px !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      min-height: 96px !important;
+      max-height: 112px !important;
+      padding: 2px !important;
+    }
+    #s-duel .hand-bar .c-tile {
+      flex: 0 0 auto !important;
+      min-width: 82px !important;
+      max-width: 96px !important;
+      width: auto !important;
+      height: 100% !important;
+      min-height: 88px !important;
+      padding: 3px !important;
+      font-size: 0.56rem !important;
+      line-height: 1.08 !important;
+    }
+    #s-duel .zone.def .c-tile.art-only,
+    #s-duel .zone.def .c-tile.c-back,
+    #s-duel .zone.def .c-tile.c-own-facedown {
+      width: 72px !important;
+      height: 54px !important;
+      transform: rotate(-90deg) scale(0.85) !important;
+    }
+  }
 </style>
 </head>
 <body>
