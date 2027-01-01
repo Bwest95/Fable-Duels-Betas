@@ -3570,22 +3570,43 @@
       modal("Equip Spell", "Choose target:", wrap, true); return;
     }
     if (card.eff === "spell_lens") {
-      const targets = G.p2.st.map((s, i) => (s && s.faceDown) ? { s, i } : null).filter(Boolean);
-      if (!targets.length) return modal("No Valid Target", "No face-down opponent Spell/Trap to inspect.");
+      const oppTargets = G.p2.st.map((s, i) => (s && s.faceDown) ? { side: "p2", s, i, label: "Opp Set S/T (Slot " + (i + 1) + ")" } : null).filter(Boolean);
+      const myTargets = G.p1.st.map((s, i) => (s && s.faceDown && !(fromHand === false && i === idx)) ? { side: "p1", s, i, label: "Your Set S/T (Slot " + (i + 1) + ")" } : null).filter(Boolean);
+      const targets = oppTargets.concat(myTargets);
+      const activeSpells = [];
+      ["p2", "p1"].forEach(side => G[side].st.forEach((s, i) => {
+        if (s && !s.faceDown && s.type === "spell" && !(fromHand === false && side === "p1" && i === idx)) {
+          activeSpells.push({ side, s, i, label: (side === "p1" ? "Your " : "Opp ") + s.name + " (Slot " + (i + 1) + ")" });
+        }
+      }));
+      if (!targets.length && !activeSpells.length) return modal("No Valid Target", "No face-down or face-up Spell/Trap cards to target.");
       const wrap = document.createElement("div"); wrap.className = "gy-list";
-      targets.forEach(({ s, i }) => wrap.appendChild(makePickRow("Set S/T (Slot " + (i + 1) + ")", null, null, "Flip Check", "ok", () => {
+      activeSpells.forEach(t => wrap.appendChild(makePickRow("Counter: " + t.label, t.s, null, "Counter", "primary", () => {
         closeModal();
         placeOrActivateSpell(card, fromHand, idx, null);
-        if (s.type === "trap") {
-          s.faceDown = true;
-          addLog("Spell-Breaker Lens revealed a Trap in Slot " + (i + 1) + " and flipped it back face-down.", G.p1.name, "p1");
+        sendToGY(t.side, t.s); G[t.side].st[t.i] = null;
+        addLog("Spell-Breaker Lens countered & destroyed " + t.s.name + "!", G.p1.name, "p1");
+        triggerAnim("hit", t.s.uid); showClashBeam("fx"); sync(); renderDuel();
+      }, true)));
+      targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.side === "p1" ? t.s : null, null, "Flip Check", "ok", () => {
+        closeModal();
+        placeOrActivateSpell(card, fromHand, idx, null);
+        if (t.s.type === "trap") {
+          t.s.faceDown = true;
+          addLog("Spell-Breaker Lens revealed a Trap in " + t.label + " and flipped it back face-down.", G.p1.name, "p1");
+          showClashBeam("fx"); sync(); renderDuel();
+        } else if (t.s.type === "spell") {
+          sendToGY(t.side, t.s); G[t.side].st[t.i] = null;
+          addLog("Spell-Breaker Lens countered & destroyed " + t.s.name + "!", G.p1.name, "p1");
+          triggerAnim("hit", t.s.uid); showClashBeam("fx"); sync(); renderDuel();
         } else {
-          sendToGY("p2", s); G.p2.st[i] = null;
-          addLog("Spell-Breaker Lens countered & destroyed opponent's Spell in Slot " + (i + 1) + "!", G.p1.name, "p1");
+          // Face-down monster in S/T (edge case)
+          t.s.faceDown = true;
+          addLog("Spell-Breaker Lens checked " + t.label + " and left it face-down.", G.p1.name, "p1");
+          showClashBeam("fx"); sync(); renderDuel();
         }
-        showClashBeam("fx"); sync(); renderDuel();
-      }, false)));
-      modal("Spell-Breaker Lens", "Choose 1 face-down opponent Spell/Trap:", wrap, true); return;
+      }, t.side === "p1")));
+      modal("Spell-Breaker Lens", "Choose a Spell to counter or a face-down S/T to flip check:", wrap, true); return;
     }
     if (card.eff === "peek_set") {
       const targets = G.p2.st.map((s, i) => (s && s.faceDown) ? { s, i } : null).filter(Boolean);
@@ -4090,7 +4111,38 @@
     if (!G.summonUsed && freeMon !== -1) { const lv4 = cpu.hand.map((c, i) => ({ c, i })).filter(x => x.c.type === "monster" && tribReq(x.c) <= 0); if (lv4.length) { const pick = lv4.sort((a, b) => b.c.atk - a.c.atk)[0], c = pick.c; cpu.hand.splice(pick.i, 1); c.range = inferRange(c.name, c.cardClass, c.desc, c.range); c.faceDown = false; c.pos = "atk"; c.attacked = false; c.summonedTurn = G.turn; c.switchedTurn = G.turn; cpu.mon[freeMon] = c; G.summonUsed = true; addLog("summoned " + c.name + " in ATK.", cpu.name, "p2"); triggerAnim("lay", c.uid); } }
     for (let i = cpu.hand.length - 1; i >= 0; i--) { const c = cpu.hand[i]; if (!c) continue; const s = cpu.st.findIndex(x => !x); if (c.type === "trap" && s !== -1) { cpu.hand.splice(i, 1); c.faceDown = true; cpu.st[s] = c; triggerAnim("lay", c.uid); addLog("set a Spell/Trap card.", cpu.name, "p2"); } else if (c.type === "spell" && c.eff === "bunker_lock" && s !== -1 && soloDiff !== "easy") {
         cpu.hand.splice(i, 1); c.faceDown = false; cpu.st[s] = c; addLog("activated Bunker!", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("Bunker Active");
-      } else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") { cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); if (checkSoloEnd()) { renderDuel(); return; } } }
+      } else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") {
+        const lensHandIdx = opp.hand.findIndex(x => x && x.eff === "spell_lens");
+        const lensStIdx = opp.st.findIndex(x => x && x.eff === "spell_lens");
+        if (lensHandIdx !== -1 || lensStIdx !== -1) {
+          cpu.hand.splice(i, 1);
+          const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
+          const bYes = document.createElement("button"); bYes.type = "button"; bYes.className = "ok"; bYes.textContent = "Counter with Spell-Breaker Lens";
+          bYes.onclick = () => {
+            closeModal();
+            if (lensHandIdx !== -1) sendToGY("p1", opp.hand.splice(lensHandIdx, 1)[0]);
+            else { sendToGY("p1", opp.st[lensStIdx]); opp.st[lensStIdx] = null; }
+            sendToGY("p2", c);
+            addLog("Spell-Breaker Lens countered opponent's " + c.name + "!", opp.name, "p1");
+            showClashBeam("fx"); showFXCallout("COUNTERED: " + c.name);
+            renderDuel();
+            aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
+          };
+          const bNo = document.createElement("button"); bNo.type = "button"; bNo.textContent = "Let it Resolve";
+          bNo.onclick = () => {
+            closeModal();
+            sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val);
+            addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2");
+            showClashBeam("fx"); showFXCallout("-" + c.val + " LP");
+            if (checkSoloEnd()) { renderDuel(); return; }
+            renderDuel();
+            aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
+          };
+          wrap.append(bYes, bNo);
+          modal("Counter Spell?", cpu.name + " activated " + c.name + " (-" + c.val + " LP). Use Spell-Breaker Lens?", wrap, false, null, true);
+          return;
+        }
+        cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); if (checkSoloEnd()) { renderDuel(); return; } } }
     renderDuel(); aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
   }
   function runAIBattle() { if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return; G.phase = "Battle"; addLog("entered Battle Phase.", G.p2.name, "p2"); renderDuel(); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase(), () => { if (isSolo && G && !G.over && G.active === "p2" && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 500); }); }
@@ -4312,7 +4364,9 @@
     } else if (selFieldST !== null && G.p1.st[selFieldST]) {
       const c = G.p1.st[selFieldST], idx = selFieldST;
       const bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv);
-      if (mine && G.phase !== "Battle" && !locked && c.faceDown) {
+      if (c.type === "spell" && c.eff === "spell_lens" && c.faceDown && !locked) {
+        const ba = document.createElement("button"); ba.type = "button"; ba.className = "ok"; ba.textContent = "Counter / Check (Quick-Play)"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba);
+      } else if (mine && G.phase !== "Battle" && !locked && c.faceDown) {
         if (c.type === "spell") { const ba = document.createElement("button"); ba.type = "button"; ba.className = "ok"; ba.textContent = c.subtype === "Continuous" ? "Activate Continuous" : "Activate Spell"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba); }
         if (c.type === "trap" && c.eff === "gy_anchor") { const bt = document.createElement("button"); bt.type = "button"; bt.className = "ok"; bt.textContent = "Activate Anchor"; bt.onclick = () => activateTrapFromField(c, idx); acts.append(bt); }
         if (c.type === "trap" && c.eff === "vanilla_purge") {
@@ -4417,8 +4471,10 @@
         else if (c.id === "t54") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (2 EARTH + 1 WIND GY)"; bsp.disabled = !canAct || !canSpecialSummonDartweaver(); bsp.onclick = () => specialSummonDartweaver(i); acts.append(bsp); } else if (c.id === "t44") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (2 Diff Attr GY)"; bsp.disabled = !canAct || !canSpecialSummonApexLynx(); bsp.onclick = () => specialSummonApexLynx(i); acts.append(bsp); }
         else { const req = tribReq(c), b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = req ? ("Tribute " + req + " & Summon ATK") : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false); const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = req ? ("Tribute " + req + " & Set DEF") : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true); acts.append(b1, b2); }
       } else if (c.type === "spell") {
-        const qpOppBlocked = c.subtype === "Quick-Play" && !mine;
-        const b1 = document.createElement("button"); b1.type = "button"; b1.className = "ok"; b1.textContent = c.subtype === "Quick-Play" ? "Activate Quick-Play" : "Activate Spell"; b1.disabled = !canAct || qpOppBlocked; b1.onclick = () => activateSpellCard(c, true, i);
+        const isLens = c.eff === "spell_lens";
+        const qpOppBlocked = c.subtype === "Quick-Play" && !mine && !isLens;
+        const canActivateSpell = isLens ? (!locked) : (canAct && !qpOppBlocked);
+        const b1 = document.createElement("button"); b1.type = "button"; b1.className = "ok"; b1.textContent = isLens ? "Counter / Check (Quick-Play)" : (c.subtype === "Quick-Play" ? "Activate Quick-Play" : "Activate Spell"); b1.disabled = !canActivateSpell; b1.onclick = () => activateSpellCard(c, true, i);
         const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "Set Spell"; b2.disabled = !canAct; b2.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; addLog("set a Spell/Trap card.", G.p1.name, "p1"); triggerAnim("lay", c.uid); sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel(); };
         acts.append(b1, b2);
       } else {
