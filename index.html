@@ -1174,6 +1174,24 @@
       transform: rotate(-90deg) scale(0.85) !important;
     }
   }
+
+  /* Campaign Mode UI */
+  .camp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+  .rival-card {
+    background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 10px;
+    display: flex; flex-direction: column; gap: 6px; text-align: left;
+  }
+  .rival-card.gatekeeper { border-color: #ff9f43; background: linear-gradient(160deg, #322014, #1c1410); }
+  .rival-card.cleared { border-color: #5ef29d; }
+  .rival-card.locked { opacity: 0.45; filter: grayscale(0.7); }
+  .rarity-badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 900; text-transform: uppercase; }
+  .rar-common { background: #5a5248; color: #f1e6d8; }
+  .rar-uncommon { background: #266b46; color: #d8ffea; }
+  .rar-rare { background: #20589c; color: #d8ecff; }
+  .rar-legendary { background: linear-gradient(90deg, #b8860b, #ff6b2b); color: #fff8d6; }
+  .pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .pack-card { background: var(--panel2); border: 2px solid var(--gold); border-radius: 10px; padding: 12px; text-align: center; }
+
 </style>
 </head>
 <body>
@@ -1188,7 +1206,7 @@
         <button type="button" id="go-db">Deck Builder</button>
         <button type="button" id="go-guide">How to Play &amp; Strategy</button>
         <button type="button" id="go-account">Account &amp; Friends</button>
-        <button type="button" id="go-campaign" disabled>Campaign — Coming Soon</button>
+        <button type="button" id="go-campaign" class="ok">Campaign Mode</button>
       </div>
     </div>
   </section>
@@ -1208,6 +1226,34 @@
       <label class="field-lbl" for="solo-cpu-deck">Opponent Deck</label>
       <select id="solo-cpu-deck"></select>
       <button type="button" class="primary" id="btn-start-solo" style="width:100%;margin-top:16px;padding:13px;">Start Solo Duel</button>
+    </div>
+  </section>
+
+  <section id="s-campaign" class="screen">
+    <div class="panel">
+      <div class="row between">
+        <button type="button" class="back-menu">← Menu</button>
+        <div class="row">
+          <span class="pill" id="camp-coins">💰 0 Coins</span>
+          <span class="pill" id="camp-tier-pill">Tier 1/4</span>
+          <span class="pill" id="camp-trunk-pill">Trunk: 50</span>
+        </div>
+      </div>
+      <div class="row between" style="margin-top:10px;">
+        <h2 style="margin:0;">Campaign Ladder (20 Rivals)</h2>
+        <div class="row">
+          <button type="button" class="small ok" id="btn-camp-shop">🛒 Booster Shop</button>
+          <button type="button" class="small" id="btn-camp-deck">🃏 Campaign Deck</button>
+        </div>
+      </div>
+      <div class="tab-bar" id="camp-tier-tabs">
+        <button type="button" class="tab-btn active-tab" data-ctier="1">Tier 1 (1–5)</button>
+        <button type="button" class="tab-btn" data-ctier="2">Tier 2 (6–10)</button>
+        <button type="button" class="tab-btn" data-ctier="3">Tier 3 (11–15)</button>
+        <button type="button" class="tab-btn" data-ctier="4">Tier 4 (16–20)</button>
+      </div>
+      <div class="status-line" id="camp-status">Defeat rivals in order. Beat each Tier's Gatekeeper (#5, #10, #15, #20) 3 times to advance!</div>
+      <div class="camp-grid" id="camp-rivals"></div>
     </div>
   </section>
 
@@ -4259,7 +4305,9 @@
   }
   function openDiscardModal() { const need = G.p1.hand.length - 6; if (need <= 0) return finishEndTurn(); const wrap = document.createElement("div"); wrap.className = "gy-list"; G.p1.hand.forEach((c, idx) => wrap.appendChild(makePickRow(c.name, c, null, "Discard", "primary", () => { sendToGY("p1", G.p1.hand.splice(idx, 1)[0]); renderDuel(); if (G.p1.hand.length > 6) openDiscardModal(); else { closeModal(); finishEndTurn(); } }, true))); modal("Hand Limit (Max 6)", "Discard " + need + " card(s):", wrap, false); }
   function chooseCPUTrap(eventType, atkVal, atkRange) { if (!G) return -1; const valid = G.p2.st.map((c, i) => { if (c) c._eventRange = atkRange || ""; return isTrapValidForEvent(c, eventType, atkVal) ? { c, i } : null; }).filter(Boolean); if (!valid.length) return -1; if (soloDiff === "easy" && Math.random() < 0.6) return -1; if (soloDiff === "medium" && Math.random() < 0.25) return -1; return valid[0].i; }
-  function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0; modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended.", null, true, returnToMainMenu); return true; } return false; }
+  function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0; const campMsg = isCampaign ? handleCampaignResult(iWon) : "";
+      const afterFn = isCampaign ? () => { isCampaign = false; activeRival = null; renderCampaign(); show("s-campaign"); } : returnToMainMenu;
+      modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), campMsg || "Match ended.", null, true, afterFn); return true; } return false; }
   function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 850); }
   function runAIMain() {
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
@@ -4318,7 +4366,18 @@
     }).filter(Boolean);
     const hasAnyOppMon = opp.mon.some(Boolean);
     if (hasAnyOppMon && !oppMons.length) { atkC.attacked = true; addLog(atkC.name + " (" + atkRange.toUpperCase() + ") has no in-range target.", cpu.name, "p2"); aiTimer = setTimeout(stepAIAttack, 700); return; }
-    const defIdx = oppMons.length ? oppMons[0].i : -1;
+    const atkStats = getLiveStats("p2", atkC);
+    const beatable = oppMons.filter(({ m }) => {
+      if (m.faceDown) return atkStats.atk >= 1200;
+      const st = getLiveStats("p1", m);
+      return atkStats.atk >= (m.pos === "def" ? st.def : st.atk);
+    }).sort((a, b) => getLiveStats("p1", b.m).atk - getLiveStats("p1", a.m).atk);
+    if (hasAnyOppMon && !beatable.length) {
+      atkC.attacked = true;
+      addLog(atkC.name + " held back (no favorable trade).", cpu.name, "p2");
+      aiTimer = setTimeout(stepAIAttack, 500); return;
+    }
+    const defIdx = beatable.length ? beatable[0].i : -1;
     const validTraps = opp.st.map((c, i) => isTrapValidForEvent(c, "attack", atkVal) ? { c, i } : null).filter(Boolean);
     if (validTraps.length) {
       const defCard = defIdx >= 0 ? opp.mon[defIdx] : null;
@@ -4722,6 +4781,235 @@
     wrap.append(yes, no); modal("Surrender?", "End the match and surrender?", wrap, false);
   };
   // Account & Friends is currently a Coming Soon modal (dead Firebase handlers removed to prevent runtime errors).
+
+
+  // ---------------- CAMPAIGN MODE (20 RIVALS, SHOP, RARITY, DUPES) ----------------
+  const CAMP_KEY = "fable_duel_campaign_v1";
+  let isCampaign = false, activeRival = null, campTierTab = 1;
+  const DUPE_REFUND = { common: 1, uncommon: 10, rare: 40, legendary: 60 };
+  const PACK_DEFS = [
+    { id: "basic",  name: "Basic Pack",  cost: 20, desc: "5 Cards • 85% C / 15% U", odds: { common: 0.85, uncommon: 0.15, rare: 0.00, legendary: 0.00 } },
+    { id: "medium", name: "Medium Pack", cost: 40, desc: "5 Cards • 55% C / 35% U / 9% R / 1% L", odds: { common: 0.55, uncommon: 0.35, rare: 0.09, legendary: 0.01 } },
+    { id: "high",   name: "High Pack",   cost: 60, desc: "5 Cards • 30% C / 38% U / 25% R / 7% L", odds: { common: 0.30, uncommon: 0.38, rare: 0.25, legendary: 0.07 } }
+  ];
+  const TIER_DROP_ODDS = {
+    1: { common: 0.85, uncommon: 0.15, rare: 0.00, legendary: 0.00 },
+    2: { common: 0.65, uncommon: 0.32, rare: 0.03, legendary: 0.00 },
+    3: { common: 0.45, uncommon: 0.40, rare: 0.14, legendary: 0.01 },
+    4: { common: 0.30, uncommon: 0.38, rare: 0.27, legendary: 0.05 }
+  };
+  const LEGENDARY_IDS = new Set(["covenant_m1","covenant_m6","covenant_m11","covenant_m16","m139","m140","m42","cb34","t35","t44","t54","m61","cb07"]);
+  const RARE_IDS = new Set(["covenant_s1","covenant_s2","covenant_s3","covenant_s4","s4","s1","s2","s6","s9","s15","t3","t6","t23","t33","x19","s62"]);
+  function getCardRarity(c) {
+    if (!c) return "common";
+    if (LEGENDARY_IDS.has(c.id) || (c.lv && c.lv >= 9)) return "legendary";
+    if (c.type === "bind" || RARE_IDS.has(c.id) || (c.lv && c.lv >= 7)) return "rare";
+    if ((c.lv && c.lv >= 5) || c.subtype === "Equip" || c.subtype === "Continuous" || (c.type === "monster" && c.isEffect && (c.atk >= 1500 || c.def >= 1700))) return "uncommon";
+    return "common";
+  }
+  const CAMP_RIVALS = [
+    // Tier 1 (Rookies)
+    { id: 1, tier: 1, name: "Pip the Page",       theme: "Squire Basics",       deckIdx: 0, diff: "easy",   req: 1, rewardId: "m7" },
+    { id: 2, tier: 1, name: "Mara the Scribe",    theme: "Light Apprentices",   deckIdx: 1, diff: "easy",   req: 1, rewardId: "m28" },
+    { id: 3, tier: 1, name: "Brak the Forager",   theme: "Wild Pack",           deckIdx: 2, diff: "easy",   req: 1, rewardId: "m68" },
+    { id: 4, tier: 1, name: "Toby the Tinker",    theme: "Scrap Bots",          deckIdx: 3, diff: "easy",   req: 1, rewardId: "m102" },
+    { id: 5, tier: 1, name: "Sgt. Ironhelm",      theme: "Keep Gatekeeper",     deckIdx: 0, diff: "medium", req: 3, rewardId: "s28", gatekeeper: true },
+    // Tier 2 (Specialists)
+    { id: 6, tier: 2, name: "Vex of the Alley",   theme: "Crypt & Swarm",       deckIdx: 4, diff: "medium", req: 1, rewardId: "m43" },
+    { id: 7, tier: 2, name: "Fern the Warden",    theme: "Beasts & Growth",     deckIdx: 2, diff: "medium", req: 1, rewardId: "s35" },
+    { id: 8, tier: 2, name: "Cogwright Ren",      theme: "Foundry Armor",       deckIdx: 3, diff: "medium", req: 1, rewardId: "s32" },
+    { id: 9, tier: 2, name: "Lyra Star-Weaver",   theme: "Spellcraft Buffers",  deckIdx: 1, diff: "medium", req: 1, rewardId: "s31" },
+    { id:10, tier: 2, name: "Dusk-Blade Vance",   theme: "Shadow Gatekeeper",   deckIdx: 4, diff: "medium", req: 3, rewardId: "s29", gatekeeper: true },
+    // Tier 3 (Bind & Control)
+    { id:11, tier: 3, name: "Archivist Sol",      theme: "Starweave Control",   deckIdx: 1, diff: "hard",   req: 1, rewardId: "s4" },
+    { id:12, tier: 3, name: "Captain Siege",      theme: "Vanguard Binds",      deckIdx: 0, diff: "hard",   req: 1, rewardId: "bd03" },
+    { id:13, tier: 3, name: "Alpha Fen",          theme: "Apex Pack",           deckIdx: 2, diff: "hard",   req: 1, rewardId: "bd07" },
+    { id:14, tier: 3, name: "Forgemaster Kael",   theme: "Mecha Fortress",      deckIdx: 3, diff: "hard",   req: 1, rewardId: "bd13" },
+    { id:15, tier: 3, name: "Lich-Tender Orin",   theme: "Bind Gatekeeper",     deckIdx: 4, diff: "hard",   req: 3, rewardId: "s62", gatekeeper: true },
+    // Tier 4 (Covenant Bosses & Champion)
+    { id:16, tier: 4, name: "Pyre Herald Ignis",  theme: "Pyre-Covenant",       deckIdx: 1, diff: "hard",   req: 1, rewardId: "covenant_s1" },
+    { id:17, tier: 4, name: "Tide-Caller Mera",   theme: "Tide-Covenant",       deckIdx: 2, diff: "hard",   req: 1, rewardId: "covenant_s2" },
+    { id:18, tier: 4, name: "Mason Lord Garrick", theme: "Vanguard-Covenant",   deckIdx: 0, diff: "hard",   req: 1, rewardId: "covenant_s3" },
+    { id:19, tier: 4, name: "Regent Nyx",         theme: "Hex-Covenant",        deckIdx: 4, diff: "hard",   req: 1, rewardId: "covenant_s4" },
+    { id:20, tier: 4, name: "Grand Champion",     theme: "Covenant Sovereign",  deckIdx: 0, diff: "hard",   req: 3, rewardId: "covenant_m1", gatekeeper: true }
+  ];
+
+  function defaultStarterTrunk() {
+    // 50-card starting trunk built from Knight's Keep (40) + 10 extra varied commons/uncommons
+    const base = STARTERS[0].cards.slice();
+    const extras = ["m22","m23","m43","m45","m66","m68","m102","m108","s10","t12"];
+    return base.concat(extras).slice(0, 50);
+  }
+  function loadCamp() {
+    try {
+      const r = JSON.parse(localStorage.getItem(CAMP_KEY));
+      if (r && Array.isArray(r.trunk) && r.trunk.length >= 40) return r;
+    } catch (_) {}
+    const trunk = defaultStarterTrunk();
+    return { coins: 0, wins: {}, trunk, deck: trunk.slice(0, 40) };
+  }
+  let CAMP = loadCamp();
+  function saveCamp() { try { localStorage.setItem(CAMP_KEY, JSON.stringify(CAMP)); } catch (_) {} }
+
+  function addCardToTrunk(cardId) {
+    const c = byId(cardId);
+    if (!c) return { added: false, refund: 0, rarity: "common", name: cardId };
+    const rar = getCardRarity(c);
+    const limit = getCardLimit(c);
+    const owned = CAMP.trunk.filter(x => x === cardId).length;
+    if (owned >= limit) {
+      const refund = DUPE_REFUND[rar] || 1;
+      CAMP.coins += refund;
+      return { added: false, refund, rarity: rar, name: c.name, card: c };
+    }
+    CAMP.trunk.push(cardId);
+    return { added: true, refund: 0, rarity: rar, name: c.name, card: c };
+  }
+  function rollCardByOdds(odds) {
+    const r = Math.random();
+    let targetRar = "common";
+    if (r < odds.legendary) targetRar = "legendary";
+    else if (r < odds.legendary + odds.rare) targetRar = "rare";
+    else if (r < odds.legendary + odds.rare + odds.uncommon) targetRar = "uncommon";
+    const pool = CARDS.filter(c => getCardRarity(c) === targetRar);
+    const pickPool = pool.length ? pool : CARDS;
+    return pickPool[Math.floor(Math.random() * pickPool.length)];
+  }
+  function isRivalUnlocked(idx) {
+    if (idx === 0) return true;
+    const prev = CAMP_RIVALS[idx - 1];
+    return (CAMP.wins[prev.id] || 0) >= prev.req;
+  }
+  function getHighestUnlockedTier() {
+    let t = 1;
+    for (let i = 0; i < CAMP_RIVALS.length; i++) {
+      if (isRivalUnlocked(i)) t = Math.max(t, CAMP_RIVALS[i].tier);
+    }
+    return t;
+  }
+
+  function renderCampaign() {
+    $("camp-coins").textContent = "💰 " + CAMP.coins + " Coins";
+    $("camp-tier-pill").textContent = "Tier " + getHighestUnlockedTier() + "/4";
+    $("camp-trunk-pill").textContent = "Trunk: " + CAMP.trunk.length + " cards";
+    document.querySelectorAll("[data-ctier]").forEach(b => b.classList.toggle("active-tab", Number(b.dataset.ctier) === campTierTab));
+    const el = $("camp-rivals"); el.innerHTML = "";
+    CAMP_RIVALS.forEach((rv, idx) => {
+      if (rv.tier !== campTierTab) return;
+      const unlocked = isRivalUnlocked(idx);
+      const w = CAMP.wins[rv.id] || 0;
+      const cleared = w >= rv.req;
+      const rewCard = byId(rv.rewardId);
+      const rar = rewCard ? getCardRarity(rewCard) : "common";
+      const card = document.createElement("div");
+      card.className = "rival-card" + (rv.gatekeeper ? " gatekeeper" : "") + (cleared ? " cleared" : "") + (!unlocked ? " locked" : "");
+      card.innerHTML =
+        '<div class="row between"><strong>#' + rv.id + " " + rv.name + '</strong><span class="pill">' + w + "/" + rv.req + (cleared ? " ✓" : "") + "</span></div>" +
+        '<div class="muted">' + rv.theme + (rv.gatekeeper ? " • GATEKEEPER" : "") + "</div>" +
+        '<div style="font-size:0.78rem;">Reward: <strong>' + (rewCard ? rewCard.name : "Random") + '</strong> <span class="rarity-badge rar-' + rar + '">' + rar + "</span></div>";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = unlocked ? (cleared ? "small ok" : "small primary") : "small";
+      btn.textContent = unlocked ? (cleared ? "Rematch" : "Duel") : "Locked";
+      btn.disabled = !unlocked;
+      btn.onclick = () => startCampaignDuel(rv);
+      card.appendChild(btn);
+      el.appendChild(card);
+    });
+  }
+
+  function startCampaignDuel(rv) {
+    isCampaign = true; isSolo = true; isSoloCoin = false; activeRival = rv;
+    soloDiff = rv.diff; role = "host"; oppName = rv.name;
+    const pCards = shuffleDeck(CAMP.deck.slice(0, 60));
+    const cCards = shuffleDeck((STARTERS[rv.deckIdx] || STARTERS[0]).cards);
+    initDuel(true, $("p-name").value.trim() || "You", rv.name, 0, rv.deckIdx, pCards, cCards);
+  }
+
+  function handleCampaignResult(iWon) {
+    if (!isCampaign || !activeRival) return "";
+    const rv = activeRival;
+    const lines = [];
+    if (iWon) {
+      CAMP.coins += 8;
+      lines.push("Victory! +8 Coins");
+      const prevWins = CAMP.wins[rv.id] || 0;
+      CAMP.wins[rv.id] = prevWins + 1;
+      if (prevWins === 0 && rv.rewardId) {
+        const res = addCardToTrunk(rv.rewardId);
+        lines.push("Featured Reward: " + res.name + " [" + res.rarity.toUpperCase() + "]" + (res.refund ? (" (Dupe +" + res.refund + " Coins)") : " added to trunk!"));
+      }
+      const drop = rollCardByOdds(TIER_DROP_ODDS[rv.tier] || TIER_DROP_ODDS[1]);
+      const dRes = addCardToTrunk(drop.id);
+      lines.push("Battle Drop: " + dRes.name + " [" + dRes.rarity.toUpperCase() + "]" + (dRes.refund ? (" (Dupe +" + dRes.refund + " Coins)") : " added to trunk!"));
+      if (rv.gatekeeper && prevWins + 1 === rv.req && rv.tier < 4) {
+        lines.push("🎉 TIER " + (rv.tier + 1) + " UNLOCKED!");
+      }
+    } else {
+      CAMP.coins += 4;
+      lines.push("Defeat — +4 Coins");
+    }
+    saveCamp();
+    return lines.join("
+");
+  }
+
+  function openBoosterShop() {
+    const wrap = document.createElement("div"); wrap.className = "pack-grid";
+    PACK_DEFS.forEach(p => {
+      const box = document.createElement("div"); box.className = "pack-card";
+      box.innerHTML = "<strong>" + p.name + '</strong><div class="muted" style="margin:4px 0;">' + p.desc + '</div><div style="color:var(--gold);font-weight:900;margin-bottom:6px;">' + p.cost + " Coins</div>";
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "small ok"; btn.textContent = "Buy Pack";
+      btn.disabled = CAMP.coins < p.cost;
+      btn.onclick = () => {
+        if (CAMP.coins < p.cost) return;
+        CAMP.coins -= p.cost;
+        const results = [];
+        for (let i = 0; i < 5; i++) {
+          const card = rollCardByOdds(p.odds);
+          results.push(addCardToTrunk(card.id));
+        }
+        saveCamp(); renderCampaign();
+        const resTxt = results.map(r => "• " + r.name + " [" + r.rarity.toUpperCase() + "]" + (r.refund ? (" → Dupe +" + r.refund + "c") : " (New)")).join("
+");
+        modal(p.name + " Opened!", "Coins left: " + CAMP.coins + "
+
+" + resTxt, null, true, openBoosterShop);
+      };
+      box.appendChild(btn); wrap.appendChild(box);
+    });
+    modal("Booster Shop (💰 " + CAMP.coins + " Coins)", "Every pack contains 5 cards. Dupes past the ban/limit cap auto-refund coins.", wrap, true);
+  }
+
+  function openCampaignDeckModal() {
+    const counts = {};
+    CAMP.trunk.forEach(id => counts[id] = (counts[id] || 0) + 1);
+    const wrap = document.createElement("div"); wrap.className = "gy-list";
+    const info = document.createElement("div"); info.className = "muted";
+    info.textContent = "Active Deck: " + CAMP.deck.length + " / 40–60 cards. (Tap to toggle in/out of deck)";
+    wrap.appendChild(info);
+    Object.keys(counts).forEach(id => {
+      const c = byId(id); if (!c) return;
+      const inDeck = CAMP.deck.filter(x => x === id).length;
+      const maxUse = Math.min(counts[id], getCardLimit(c));
+      const row = document.createElement("div"); row.className = "pick-item";
+      row.innerHTML = "<span><strong>" + c.name + '</strong> <span class="rarity-badge rar-' + getCardRarity(c) + '">' + getCardRarity(c)[0] + '</span> <span class="muted">(' + inDeck + "/" + maxUse + ")</span></span>";
+      const btns = document.createElement("div"); btns.className = "row";
+      const bAdd = document.createElement("button"); bAdd.type = "button"; bAdd.className = "small ok"; bAdd.textContent = "+";
+      bAdd.disabled = inDeck >= maxUse || CAMP.deck.length >= 60;
+      bAdd.onclick = () => { CAMP.deck.push(id); saveCamp(); openCampaignDeckModal(); };
+      const bRem = document.createElement("button"); bRem.type = "button"; bRem.className = "small"; bRem.textContent = "-";
+      bRem.disabled = inDeck <= 0 || CAMP.deck.length <= 40;
+      bRem.onclick = () => { const i = CAMP.deck.indexOf(id); if (i !== -1) { CAMP.deck.splice(i, 1); saveCamp(); openCampaignDeckModal(); } };
+      btns.append(bAdd, bRem); row.appendChild(btns); wrap.appendChild(row);
+    });
+    modal("Campaign Trunk & Deck", "Banned/Limited rules are enforced in Campaign.", wrap, true);
+  }
+
+  $("go-campaign").onclick = () => { isCampaign = false; renderCampaign(); show("s-campaign"); };
+  document.querySelectorAll("[data-ctier]").forEach(btn => btn.onclick = () => { campTierTab = Number(btn.dataset.ctier); renderCampaign(); });
+  $("btn-camp-shop").onclick = openBoosterShop;
+  $("btn-camp-deck").onclick = openCampaignDeckModal;
 
   window.addEventListener("beforeunload", notifyMatchLeave);
 })();
