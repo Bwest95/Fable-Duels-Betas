@@ -367,12 +367,13 @@
   .gy-list { display: flex; flex-direction: column; gap: 5px; max-height: 45dvh; overflow-y: auto; text-align: left; margin-top: 8px; }
   .pick-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; width: 100%; }
 
-  .banner-overlay { pointer-events: none; position: fixed; right: 18px; top: 76px; z-index: 120; display: flex; justify-content: flex-end; opacity: 0; }
-  .banner-overlay.show { animation: sideBannerPop 1.6s ease-out forwards; }
-  .banner-box { background: linear-gradient(135deg, rgba(28,18,12,0.97), rgba(15,10,7,0.97)); border: 2px solid var(--gold); border-left: 6px solid var(--gold); border-radius: 10px; padding: 12px 18px; text-align: right; min-width: 220px; max-width: 340px; box-shadow: 0 8px 28px rgba(0,0,0,0.85); }
-  .banner-title { font-size: clamp(1.1rem, 2.4vw, 1.55rem); font-weight: 900; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
-  .banner-sub { font-size: 0.82rem; font-weight: 700; color: #f6ede0; margin-top: 2px; }
-  @keyframes sideBannerPop { 0% { opacity: 0; transform: translateX(48px); } 16% { opacity: 1; transform: translateX(0); } 82% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(36px); } }
+  .banner-overlay { pointer-events: none; position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; opacity: 0; background: rgba(0,0,0,0.28); }
+  .banner-overlay.show { animation: centerBannerPop 1.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .banner-overlay.your-turn .banner-box { border-color: #ffe28a; box-shadow: 0 0 48px rgba(240, 192, 90, 0.72), 0 14px 40px rgba(0,0,0,0.92); transform: scale(1.06); }
+  .banner-box { background: linear-gradient(155deg, rgba(38,24,15,0.98), rgba(14,10,7,0.98)); border: 3px solid var(--gold); border-radius: 16px; padding: 22px 36px; text-align: center; min-width: min(320px, 86vw); max-width: min(560px, 92vw); box-shadow: 0 12px 38px rgba(0,0,0,0.9); }
+  .banner-title { font-size: clamp(1.8rem, 5vw, 3.1rem); font-weight: 950; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; text-shadow: 0 4px 18px rgba(0,0,0,0.9); }
+  .banner-sub { font-size: clamp(0.95rem, 2.4vw, 1.25rem); font-weight: 800; color: #fff6e5; margin-top: 6px; letter-spacing: 1px; }
+  @keyframes centerBannerPop { 0% { opacity: 0; transform: scale(0.76); } 16% { opacity: 1; transform: scale(1.04); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
 
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.84); align-items: center; justify-content: center; z-index: 99; padding: 14px; }
   .modal-bg.open { display: flex; }
@@ -1489,7 +1490,12 @@
 
   let bannerTimer = null, bannerLock = false;
   function showPhaseBanner(title, sub, onComplete) {
-    const ov = $("phase-banner"); $("pb-title").textContent = title; $("pb-sub").textContent = sub || "";
+    const ov = $("phase-banner");
+    const combined = ((title || "") + " " + (sub || "")).toUpperCase();
+    const isYourTurn = combined.includes("YOUR TURN");
+    ov.classList.toggle("your-turn", isYourTurn);
+    $("pb-title").textContent = isYourTurn ? "YOUR TURN" : title;
+    $("pb-sub").textContent = isYourTurn ? (title + (sub ? " • " + sub : "")) : (sub || "");
     ov.classList.remove("show"); void ov.offsetWidth; ov.classList.add("show");
     bannerLock = true;
     if (typeof renderDuel === "function" && G) renderDuel();
@@ -1790,7 +1796,7 @@
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
     T("s3","Bunker","Continuous","bunker_lock",0,"Continuous Trap: While this card remains face-up on the field, Flyer Fables cannot attack Melee or Ranged Fables.","manual",0),
-    S("s4","Comic Mashup","Normal","bind_sub",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, substitute 1 missing Bind Material for 300 LP (max 2/duel)."),
+    S("s4","Bind Fetch","Normal","search_bind",1,"Limit 2. Add 1 Bind card from your Deck to your hand."),
     S("s5","Shatter Spell","Quick-Play","pop_st",1,"Limit 2. Quick-Play: Destroy 1 Spell or Trap card on your opponent's field. Can be played during the opponent's turn only if they are using a Spell or Trap card."),
     S("s6","Death Sentence","Normal","destroy_min_atk",0,"Limit 1. Destroy the opponent Fable with the lowest ATK."),
     M("s7","Dew-Shroud Seer","Spellcaster",2,700,1300,"FLIP: Gain 500 LP.",true,"WATER","ranged"), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Shadow Storm","Normal","shadow_storm",300,"Limit 1. Pay 300 LP, discard 1 card from your hand, and destroy all face-up Fables on your opponent's side of the field."),
@@ -1944,6 +1950,31 @@
     M("dn04","Crest-Spined Carnotaur","Dinosaur",4,1750,1200,"Steady mid-tier Dinosaur striker with balanced stats for early boards.",false,"EARTH","melee"),
     M("dn05","Amber-Horned Pachy","Dinosaur",5,2050,1850,"1 Tribute. Tough horned Dinosaur that holds the line after early trades.",false,"EARTH","melee"),
     M("pl04","Sun-Dew Fernling","Plant",3,1250,1450,"FLIP: Gain 300 LP.",true,"EARTH","melee"),
+    // ---- 20 Covenant Cards (4 mini-sets of 5) ----
+    M("covenant_m1","Pyre-Crowned Archon","Spellcaster",7,2650,2100,"Cannot be Normal Summoned/Set. Must be Special Summoned by Cinder Offering. Gains 200 ATK for each banished Spell.",true,"FIRE","ranged"),
+    S("covenant_s1","Cinder Offering","Normal","covenant_fire",7,"Banish 1–2 Fables from your field whose combined Level is 7+, then Special Summon Pyre-Crowned Archon from your hand (or GY if you banished a FIRE Fable)."),
+    M("covenant_m3","Ember-Ink Scribe","Spellcaster",3,1200,1100,"If banished for a Spell summon, add 1 Cinder Offering from your Deck to your hand.",true,"FIRE","ranged"),
+    M("covenant_m4","Cinder-Vein Acolyte","Dragon",4,1650,1200,"Counts as 1 Level higher when banished for a FIRE summon.",true,"FIRE","flyer"),
+    M("covenant_m5","Ash-Tether Wisp","Fiend",2,800,700,"When summoned, you may set 1 Spell from your GY (banished on End Phase).",true,"FIRE","melee"),
+
+    M("covenant_m6","Leviathan of the Vow","Dragon",7,2600,2300,"Cannot be Normal Summoned/Set. Must be Special Summoned by Brine Offering. Once per turn, switch 1 opponent Fable to DEF.",true,"WATER","flyer"),
+    S("covenant_s2","Brine Offering","Normal","covenant_water",7,"Banish 1–2 Fables from your field whose combined Level is 7+, then Special Summon Leviathan of the Vow from your hand."),
+    M("covenant_m8","Current-Weaver Diver","Reptile",4,1550,1500,"If banished for a summon, bounce 1 face-down S/T to hand.",true,"WATER","melee"),
+    M("covenant_m9","Pearl-Shell Herald","Spellcaster",3,1100,1400,"Counts as 1 Level higher when banished for a WATER summon.",true,"WATER","ranged"),
+    M("covenant_m10","Riptide Courier","Beast",2,900,800,"On summon, draw 1 card, then discard 1 card.",true,"WATER","melee"),
+
+    M("covenant_m11","Keep-Shatter Sovereign","Warrior",8,2800,2400,"Cannot be Normal Summoned/Set. Must be Special Summoned by Iron Offering. Deals piercing damage to DEF Fables.",true,"EARTH","melee"),
+    S("covenant_s3","Iron Offering","Normal","covenant_earth",8,"Banish 1–2 Fables from your field whose combined Level is 8+, then Special Summon Keep-Shatter Sovereign from your hand."),
+    M("covenant_m13","Bastion Page","Warrior",4,1600,1750,"If banished for a summon, gain 500 LP.",true,"EARTH","melee"),
+    M("covenant_m14","Rivet-Smith Mason","Machine",4,1500,1800,"Counts as 1 Level higher when banished for an EARTH summon.",true,"EARTH","ranged"),
+    M("covenant_m15","Banner-Scrap Squire","Warrior",2,950,900,"When Normal Summoned, add 1 Lv 4 EARTH Fable from your GY to your hand.",true,"EARTH","melee"),
+
+    M("covenant_m16","Vesper-Bound Regent","Fiend",8,2750,2250,"Cannot be Normal Summoned/Set. Must be Special Summoned by Umbra Offering. Once per turn, banish 1 card from either GY to lower 1 opponent Fable's ATK by 500 this turn.",true,"DARK","ranged"),
+    S("covenant_s4","Umbra Offering","Normal","covenant_dark",8,"Banish 1–2 Fables from your field whose combined Level is 8+, then Special Summon Vesper-Bound Regent from your hand (or GY if you banished 2 DARK Fables)."),
+    M("covenant_m18","Ledger-Ghoul Clerk","Zombie",4,1650,1250,"If banished for a summon, opponent mills 1 card from Deck to GY.",true,"DARK","melee"),
+    M("covenant_m19","Grimoire Moth","Insect",3,1200,1000,"Counts as 1 Level higher when banished for a DARK summon.",true,"DARK","flyer"),
+    M("covenant_m20","Crypt-Candle Imp","Fiend",2,850,750,"FLIP: Add 1 Umbra Offering or Vesper-Bound Regent from your Deck to your hand.",true,"DARK","melee"),
+
   ];
 
   let cardOverrides = {};
@@ -2227,6 +2258,10 @@
     }
     let finalAtk = Math.max(0, m.atk + atkBonus);
     if (m.necroCapped) finalAtk = Math.min(finalAtk, 1500);
+    if (m.id === "covenant_m1" && !m.faceDown) {
+      const banSpells = ensureBanished(side).filter(c => c && c.type === "spell").length;
+      if (banSpells > 0) { atkBonus += banSpells * 200; finalAtk = Math.max(0, m.atk + atkBonus); }
+    }
     return { atk: finalAtk, def: Math.max(0, m.def + defBonus), atkBonus, defBonus };
   }
   function cleanupEquips(side, deadMonUid) { if (!deadMonUid || !G || !G[side]) return; G[side].st.forEach((s, idx) => { if (s && s.equippedUid === deadMonUid) { sendToGY(side, s); G[side].st[idx] = null; } }); }
@@ -2247,6 +2282,7 @@
 
   function viewCardPopup(c, sideForStats) {
     if (!c) return;
+    if (sideForStats === "p2" && c.faceDown) return;
     const vmArt = $("vm-art"), artUrl = cardSprite(c.id);
     if (artUrl) { vmArt.src = artUrl; vmArt.alt = c.name; vmArt.style.display = "block"; } else { vmArt.style.display = "none"; vmArt.src = ""; }
     const rng = (c.range || "melee").toUpperCase();
@@ -2758,8 +2794,8 @@
       turn: 1, active: myTurnFirst ? "p1" : "p2", phase: "Main 1", summonUsed: false, over: false,
       lastLog: myTurnFirst ? "Duel started! It's your turn." : ("Duel started! Waiting for " + oppName + "."),
       log: [{ turn: 1, side: myTurnFirst ? "p1" : "p2", tag: myTurnFirst ? "YOU" : "OPP", text: (myTurnFirst ? (isHost ? hName : gName) : (isHost ? gName : hName)) + " goes first!" }],
-      p1: { name: isHost ? hName : gName, lp: 8000, deck: (isHost ? hCards : gCards), hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false, posChangeTurn: 0 },
-      p2: { name: isHost ? gName : hName, lp: 8000, deck: (isHost ? gCards : hCards), hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false, posChangeTurn: 0 }
+      p1: { name: isHost ? hName : gName, lp: 8000, deck: (isHost ? hCards : gCards), hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], banished: [], bindsUsed: 0, dawnflaskUsed: false, posChangeTurn: 0 },
+      p2: { name: isHost ? gName : hName, lp: 8000, deck: (isHost ? gCards : hCards), hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], banished: [], bindsUsed: 0, dawnflaskUsed: false, posChangeTurn: 0 }
     };
     prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; pendingFlipPause = false;
     saveLastState(); $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
@@ -3312,6 +3348,7 @@
     if (card.id === "cb34") return modal("Special Summon Only", "Special Summon by banishing 3 LIGHT Fables from GY.");
     if (card.id === "x11") return modal("Cocoon Only", "Armored Caterpillar can only be summoned by Moth Cocoon.");
     if (card.id === "t54") return modal("Special Summon Only", "Special Summon by banishing 2 EARTH Fables + 1 WIND Fable from GY.");
+    if (["covenant_m1","covenant_m6","covenant_m11","covenant_m16"].includes(card.id)) return modal("Covenant Fable", "Cannot be Normal Summoned/Set. Must be Special Summoned by its Offering Spell.");
     (tribSlots || []).forEach(s => { const dead = G.p1.mon[s]; if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); } G.p1.mon[s] = null; });
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "All 5 Fable Zones are full.");
     G.p1.hand.splice(handIdx, 1); selHand = null;
@@ -3464,7 +3501,125 @@
     targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.c, null, "Anchor", "ok", () => { closeModal(); card.faceDown = false; const rev = ensureGY(t.side).splice(t.i, 1)[0]; rev.faceDown = false; rev.pos = "atk"; rev.attacked = true; rev.tempAtk = 0; rev.equippedUid = null; card.equippedUid = rev.uid; selFieldST = null; G.p1.mon[slot] = rev; addLog("activated Graveyard Anchor for " + rev.name + ".", G.p1.name, "p1"); triggerAnim("lay", rev.uid); triggerAnim("flip", card.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: rev.uid }, { kind: "flip", uid: card.uid }]); renderDuel(); }, true)));
     modal("Graveyard Anchor", "Pick 1 Fable:", wrap, true);
   }
+
+  function ensureBanished(side) { if (!G || !G[side]) return []; if (!Array.isArray(G[side].banished)) G[side].banished = []; return G[side].banished; }
+  function sendToBanished(side, card) { if (card) ensureBanished(side).push(Object.assign({}, card)); }
+  function getBanishLevelValue(card, attrForBoost) {
+    if (!card) return 0;
+    let lv = Number(card.lv || 0);
+    if (card.id === "covenant_m4" && attrForBoost && card.attr === attrForBoost) lv += 1;
+    if (card.id === "covenant_m9" && attrForBoost && card.attr === attrForBoost) lv += 1;
+    if (card.id === "covenant_m14" && attrForBoost && card.attr === attrForBoost) lv += 1;
+    if (card.id === "covenant_m19" && attrForBoost && card.attr === attrForBoost) lv += 1;
+    return lv;
+  }
+  function triggerBanishBonus(side, card) {
+    if (!card || !G || !G[side]) return;
+    const opp = side === "p1" ? "p2" : "p1";
+    if (card.id === "covenant_m3") {
+      const idx = G[side].deck.findIndex(c => c && c.id === "covenant_s1");
+      if (idx !== -1) {
+        const pulled = G[side].deck.splice(idx, 1)[0];
+        G[side].hand.push(pulled);
+        addLog("Ember-Ink Scribe added Cinder Offering from Deck to hand!", G[side].name, side);
+      }
+    } else if (card.id === "covenant_m8") {
+      const stIdx = G[opp].st.findIndex(s => s && s.faceDown);
+      if (stIdx !== -1) {
+        const bounced = G[opp].st[stIdx];
+        bounced.faceDown = false;
+        G[opp].hand.push(bounced);
+        G[opp].st[stIdx] = null;
+        addLog("Current-Weaver Diver bounced opponent's face-down S/T to hand!", G[side].name, side);
+      }
+    } else if (card.id === "covenant_m13") {
+      G[side].lp += 500;
+      addLog("Bastion Page gained +500 LP!", G[side].name, side);
+    } else if (card.id === "covenant_m18") {
+      if (G[opp].deck.length) {
+        const milled = G[opp].deck.pop();
+        sendToGY(opp, milled);
+        addLog("Ledger-Ghoul Clerk milled " + milled.name + " from opponent's Deck!", G[side].name, side);
+      }
+    }
+  }
+  function openCovenantOffering(spellCard, fromHand, idx, spec) {
+    const mons = G.p1.mon.map((m, mi) => (m && !m.faceDown) ? { m, mi } : null).filter(Boolean);
+    const validPairs = [];
+    for (let a = 0; a < mons.length; a++) {
+      const lvA = getBanishLevelValue(mons[a].m, spec.attr);
+      if (lvA >= spec.reqLv) validPairs.push([mons[a]]);
+      for (let b = a + 1; b < mons.length; b++) {
+        const lvB = getBanishLevelValue(mons[b].m, spec.attr);
+        if (lvA + lvB >= spec.reqLv) validPairs.push([mons[a], mons[b]]);
+      }
+    }
+    if (!validPairs.length) {
+      return modal("Offering Requirement Not Met", "Banish 1–2 face-up Fables from your field with combined Level " + spec.reqLv + "+.");
+    }
+    const bossInHandIdx = G.p1.hand.findIndex(c => c && c.id === spec.bossId);
+    const bossInGYIdx = spec.allowGY ? ensureGY("p1").findIndex(c => c && c.id === spec.bossId) : -1;
+    if (bossInHandIdx === -1 && bossInGYIdx === -1) {
+      return modal("Missing Boss", spec.bossName + " is not in your hand" + (spec.allowGY ? " or GY." : "."));
+    }
+    const slot = G.p1.mon.findIndex(x => !x);
+    if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
+    const wrap = document.createElement("div"); wrap.className = "gy-list";
+    validPairs.forEach(pair => {
+      const names = pair.map(x => x.m.name + " (Lv" + x.m.lv + ")").join(" + ");
+      wrap.appendChild(makePickRow(names, pair[0].m, "p1", "Offer & Summon", "ok", () => {
+        closeModal();
+        placeOrActivateSpell(spellCard, fromHand, idx, null);
+        const usedAttrs = pair.map(x => x.m.attr);
+        pair.forEach(x => {
+          cleanupEquips("p1", x.m.uid);
+          sendToBanished("p1", x.m);
+          G.p1.mon[x.mi] = null;
+          triggerBanishBonus("p1", x.m);
+        });
+        let boss = null;
+        if (bossInHandIdx !== -1) {
+          boss = G.p1.hand.splice(bossInHandIdx, 1)[0];
+        } else if (spec.allowGY && spec.requireAttrMatch ? usedAttrs.includes(spec.attr) : spec.allowGY) {
+          const gIdx = ensureGY("p1").findIndex(c => c && c.id === spec.bossId);
+          if (gIdx !== -1) boss = ensureGY("p1").splice(gIdx, 1)[0];
+        }
+        if (!boss) boss = Object.assign({}, byId(spec.bossId), { uid: Math.random().toString(36).slice(2, 9) });
+        boss.faceDown = false; boss.pos = "atk"; boss.attacked = false; boss.attacksUsed = 0;
+        boss.summonedTurn = G.turn; boss.switchedTurn = G.turn; boss.tempAtk = 0;
+        G.p1.mon[slot] = boss;
+        addLog("used " + spellCard.name + " to banish " + names + " and Special Summon " + boss.name + "!", G.p1.name, "p1");
+        triggerAnim("lay", boss.uid); triggerAnim("fx", boss.uid); showClashBeam("fx");
+        showFXCallout("Covenant Summon: " + boss.name);
+        sync({ title: "COVENANT SUMMON", sub: boss.name.toUpperCase() }, [{ kind: "lay", uid: boss.uid }, { kind: "fx", uid: boss.uid }]);
+        renderDuel();
+      }, true));
+    });
+    modal(spellCard.name, "Choose 1–2 Fables to banish (combined Level " + spec.reqLv + "+):", wrap, true);
+  }
+
   function activateSpellCard(card, fromHand, idx) {
+    if (card.id === "covenant_s1") return openCovenantOffering(card, fromHand, idx, { reqLv: 7, attr: "FIRE", bossId: "covenant_m1", bossName: "Pyre-Crowned Archon", allowGY: true, requireAttrMatch: true });
+    if (card.id === "covenant_s2") return openCovenantOffering(card, fromHand, idx, { reqLv: 7, attr: "WATER", bossId: "covenant_m6", bossName: "Leviathan of the Vow", allowGY: false });
+    if (card.id === "covenant_s3") return openCovenantOffering(card, fromHand, idx, { reqLv: 8, attr: "EARTH", bossId: "covenant_m11", bossName: "Keep-Shatter Sovereign", allowGY: false });
+    if (card.id === "covenant_s4") return openCovenantOffering(card, fromHand, idx, { reqLv: 8, attr: "DARK", bossId: "covenant_m16", bossName: "Vesper-Bound Regent", allowGY: true, requireAttrMatch: false });
+
+    if (card.eff === "search_bind") {
+      const matches = G.p1.deck.map((c, i) => (c && (c.type === "bind" || c.id === "s62" || c.eff === "bind")) ? { c, i } : null).filter(Boolean);
+      if (!matches.length) return modal("No Bind Card", "No Bind card or Bind Spell left in your Deck.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      matches.forEach(m => wrap.appendChild(makePickRow(m.c.name, m.c, null, "To Hand", "ok", () => {
+        closeModal();
+        placeOrActivateSpell(card, fromHand, idx, null);
+        const picked = G.p1.deck.splice(m.i, 1)[0];
+        G.p1.hand.push(picked);
+        triggerAnim("draw", picked.uid);
+        addLog("activated Bind Fetch and added " + picked.name + " from Deck to hand!", G.p1.name, "p1");
+        sync(null, [{ kind: "draw", uid: picked.uid }]); renderDuel();
+      }, true)));
+      modal("Bind Fetch", "Choose 1 Bind card from your Deck to add to your hand:", wrap, true);
+      return;
+    }
     if (card.eff === "greedy_draw") return runGreedySatchel(card, fromHand, idx);
     if (card.eff === "bribe_draw2") {
       if (G.p1.lp <= 300) return modal("Not Enough LP", "You need more than 300 LP to pay the cost for Bribe.");
@@ -4055,7 +4210,7 @@
         }
       }
       modal("Trap Activated!", G.lastLog, null, true);
-    } else if (defIdx === -1) { G.p2.lp = Math.max(0, G.p2.lp - atkVal); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p1.name, "p1"); }
+    } else if (defIdx === -1) { G.p2.lp = Math.max(0, G.p2.lp - atkVal); showFXCallout("⚔️ DIRECT ATTACK: " + atkC.name + " (-" + atkVal + " LP)"); showClashBeam("atk"); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p1.name, "p1"); }
     else {
       const defC = G.p2.mon[defIdx];
       const finishBattle = () => { if (defC) defC.faceDown = false; resolveBattlePair("p1", atkIdx, "p2", defIdx, anims); if (checkMatchOver(anims)) return; sync(null, anims); renderDuel(); };
@@ -4223,7 +4378,7 @@
         addLog("Gravity Snare trapped " + atkC.name + "!", G.p1.name, "p1");
       }
     } afterAttack(); return; }
-    if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
+    if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("⚔️ DIRECT ATTACK: " + atkC.name + " (-" + atkVal + " LP)"); showClashBeam("atk"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { if (defC) defC.faceDown = false; resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
     if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (defC.id === "cb32") { defC.flipTriggered = false; } if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
     finishPair();
@@ -4305,12 +4460,24 @@
               declareAttack(selAtk, -1); return;
             }
           }
-          if (side === "p1" && isMon && c) {
-            if (c.faceDown && selField === i) { viewCardPopup(c, side); return; }
-            selHand = selFieldST = null; selField = i; renderDuel(); return;
+          if (c) {
+            selHand = null;
+            if (side === "p1") {
+              if (isMon) { selField = i; selFieldST = null; }
+              else { selFieldST = i; selField = null; }
+              if (G) G._viewedOpp = null;
+            } else {
+              // Only allow inspecting opponent cards that are face-up; never reveal face-down/set cards
+              if (!c.faceDown) {
+                G._viewedOpp = { side, isMon, i, card: c };
+              } else {
+                G._viewedOpp = null;
+              }
+              selField = selFieldST = null;
+            }
+            renderDuel();
+            return;
           }
-          if (side === "p1" && !isMon && c) { selHand = selField = null; selFieldST = i; renderDuel(); return; }
-          if (c && !c.faceDown) viewCardPopup(c, side);
         };
         el.appendChild(z);
       });
@@ -4325,7 +4492,7 @@
       const div = document.createElement("div");
       div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (selHand === i ? " selected" : "") + ((lastDrawnUid && c.uid === lastDrawnUid) ? " just-drawn" : "");
       div.innerHTML = "<div><strong>" + c.name + "</strong>" + badge + "<br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass) : (c.subtype || c.type).toUpperCase()) + '</div><div style=\"margin-top:auto;\"><span class="stat-chip">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "VIEW") + "</span></div>";
-      div.onclick = () => { selField = selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(div);
+      div.onclick = () => { selField = selFieldST = null; if (G) G._viewedOpp = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(div);
     });
 
     const acts = $("my-actions"); acts.innerHTML = "";
@@ -4482,6 +4649,14 @@
         const b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = "Set Trap"; b1.disabled = !canAct; b1.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; addLog("set a Spell/Trap card.", G.p1.name, "p1"); triggerAnim("lay", c.uid); sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel(); };
         acts.append(b1);
       }
+    }
+    if (!acts.children.length && G._viewedOpp && G._viewedOpp.card && !G._viewedOpp.card.faceDown) {
+      const vo = G._viewedOpp;
+      const bv = document.createElement("button");
+      bv.type = "button";
+      bv.textContent = "View (" + vo.card.name + ")";
+      bv.onclick = () => viewCardPopup(vo.card, vo.side);
+      acts.append(bv);
     }
     if (mine && String(G.phase || "").toLowerCase() === "battle") {
       if (selAtk === null) {
