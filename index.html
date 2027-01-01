@@ -1206,7 +1206,7 @@
   .wrap.cam-spin-intro {
     perspective: 1200px;
     transform-style: preserve-3d;
-    animation: campCameraSpin 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: campCameraSpin 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
   }
   @keyframes campCameraSpin {
     0%   { transform: rotateY(0deg) scale(1.03); }
@@ -5103,11 +5103,7 @@
       wrap.appendChild(duelBtn);
       modal(
         rv.name + " — First Duel",
-        "\"Looks like it's your first time stepping up to a real duel.\"
-
-\"Here—take this deck (" + starterDeck.name + ") so you're not going in empty-handed.\"
-
-\"Let's duel and see what you can do!\"",
+        '"Looks like it's your first time stepping up to a real duel."\n\n"Here—take this deck (' + starterDeck.name + ') so you're not going in empty-handed."\n\n"Let's duel and see what you can do!"',
         wrap,
         false
       );
@@ -5219,4 +5215,4 @@
 })();
 </script>
 </body>
-</html
+</html>
