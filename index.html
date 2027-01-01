@@ -4969,8 +4969,7 @@
           results.push(addCardToTrunk(card.id));
         }
         saveCamp(); renderCampaign();
-        const resTxt = results.map(r => "• " + r.name + " [" + r.rarity.toUpperCase() + "]" + (r.refund ? (" → Dupe +" + r.refund + "c") : " (New)")).join("
-");
+        const resTxt = results.map(r => "• " + r.name + " [" + r.rarity.toUpperCase() + "]" + (r.refund ? (" → Dupe +" + r.refund + "c") : " (New)")).join("\n");
         modal(p.name + " Opened!", "Coins left: " + CAMP.coins + "\n\n" + resTxt, null, true, openBoosterShop);
       };
       box.appendChild(btn); wrap.appendChild(box);
