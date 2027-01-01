@@ -4950,8 +4950,7 @@
       lines.push("Defeat — +4 Coins");
     }
     saveCamp();
-    return lines.join("
-");
+    return lines.join("\n");
   }
 
   function openBoosterShop() {
@@ -4972,9 +4971,7 @@
         saveCamp(); renderCampaign();
         const resTxt = results.map(r => "• " + r.name + " [" + r.rarity.toUpperCase() + "]" + (r.refund ? (" → Dupe +" + r.refund + "c") : " (New)")).join("
 ");
-        modal(p.name + " Opened!", "Coins left: " + CAMP.coins + "
-
-" + resTxt, null, true, openBoosterShop);
+        modal(p.name + " Opened!", "Coins left: " + CAMP.coins + "\n\n" + resTxt, null, true, openBoosterShop);
       };
       box.appendChild(btn); wrap.appendChild(box);
     });
