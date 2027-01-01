@@ -3001,17 +3001,36 @@
         addLog("Aetherbrew Sovereign FLIP: opponent's hand is empty.", actor, side);
         if (onDone) onDone(false); return false;
       }
-      pendingFlipPause = true;
-      const wrap = document.createElement("div"); wrap.className = "gy-list";
-      G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Discard", "primary", () => {
-        closeModal(); pendingFlipPause = false;
-        const discarded = G[opp].hand.splice(hi, 1)[0];
-        sendToGY(opp, discarded);
-        addLog("Aetherbrew Sovereign forced " + G[opp].name + " to discard " + discarded.name + "!", actor, side);
-        sync(null, [{ kind: "fx", uid: card.uid }]); renderDuel(); if (onDone) onDone(true);
-      }, true)));
-      modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and choose 1 card to discard:", wrap, false);
-      return true;
+      if (side === "p1") {
+        // Local player controls Aetherbrew Sovereign: they look at opponent's hand and choose
+        pendingFlipPause = true;
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Discard", "primary", () => {
+          closeModal(); pendingFlipPause = false;
+          const discarded = G[opp].hand.splice(hi, 1)[0];
+          sendToGY(opp, discarded);
+          addLog("Aetherbrew Sovereign forced " + G[opp].name + " to discard " + discarded.name + "!", actor, side);
+          sync(null, [{ kind: "fx", uid: card.uid }]); renderDuel(); if (onDone) onDone(true);
+        }, true)));
+        modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and choose 1 card to discard:", wrap, false);
+        return true;
+      } else {
+        // Opponent controls Aetherbrew Sovereign: in solo CPU picks a card; in 2P wait for opponent's sync
+        if (isSolo) {
+          const dropIdx = Math.floor(Math.random() * G[opp].hand.length);
+          const discarded = G[opp].hand.splice(dropIdx, 1)[0];
+          sendToGY(opp, discarded);
+          addLog("Aetherbrew Sovereign looked at your hand and discarded " + discarded.name + "!", actor, side);
+          if (onDone) onDone(false);
+          return false;
+        } else {
+          // Online 2P: the controller (side === "p2") makes the choice on their own client via flip_summon or attack sync
+          // Do not open the picker modal on the attacked player's screen!
+          addLog("Aetherbrew Sovereign triggered — " + actor + " is looking at your hand...", actor, side);
+          if (onDone) onDone(false);
+          return false;
+        }
+      }
     }
     if (card.id === "x12") {
       const targets = [];
@@ -3764,6 +3783,47 @@
         modal("Dawnflask Alchemist", "Waiting for " + oppName + " to choose 1 card from their hand or the top of their deck to discard...", null, false, null, true);
         renderDuel();
       }
+    } else if (card.id === "cb27") {
+      const wrap = document.createElement("div");
+      wrap.className = "row";
+      wrap.style.justifyContent = "center";
+      const doFlip = call => {
+        closeModal();
+        card.effectUsedTurn = G.turn;
+        const flip = Math.random() < 0.5 ? "Heads" : "Tails";
+        const roll = Math.floor(Math.random() * 6) + 1;
+        const dmg = roll * 500;
+        const right = call === flip;
+        const anims = [{ kind: "fx", uid: card.uid }];
+        triggerAnim("fx", card.uid);
+        showClashBeam("fx");
+        if (right) {
+          G.p2.mon.forEach((m, mi) => {
+            if (m) {
+              cleanupEquips("p2", m.uid);
+              sendToGY("p2", m);
+              G.p2.mon[mi] = null;
+              triggerAnim("hit", m.uid);
+              anims.push({ kind: "hit", uid: m.uid });
+            }
+          });
+          G.p2.lp = Math.max(0, G.p2.lp - dmg);
+          showFXCallout("Chronosage Seer: RIGHT! -" + dmg + " LP");
+          addLog("Chronosage Seer flipped " + flip + " (called " + call + ") — RIGHT! Destroyed opp Fables & rolled " + roll + " (-" + dmg + " LP to opp).", G.p1.name, "p1");
+        } else {
+          G.p1.lp = Math.max(0, G.p1.lp - dmg);
+          showFXCallout("Chronosage Seer: WRONG! -" + dmg + " LP");
+          addLog("Chronosage Seer flipped " + flip + " (called " + call + ") — WRONG! Rolled " + roll + " (-" + dmg + " LP to you).", G.p1.name, "p1");
+        }
+        if (checkMatchOver(anims)) return;
+        sync(null, anims);
+        renderDuel();
+        modal("Chronosage Seer — " + (right ? "Right!" : "Wrong!"), "Coin: " + flip + " (called " + call + ")\nd6 Roll: " + roll + " → " + dmg + " LP damage" + (right ? " to opponent + all opponent Fables destroyed!" : " to you!"), null, true);
+      };
+      const bH = document.createElement("button"); bH.type = "button"; bH.className = "ok"; bH.textContent = "Call Heads"; bH.onclick = () => doFlip("Heads");
+      const bT = document.createElement("button"); bT.type = "button"; bT.className = "primary"; bT.textContent = "Call Tails"; bT.onclick = () => doFlip("Tails");
+      wrap.append(bH, bT);
+      modal("Chronosage Seer", "Call Heads or Tails:", wrap, true);
     } else if (card.id === "m142") {
       if ((card.faceUpTurns || 0) < 4) return modal("Not Ready", "Chrysalis Veil must stay face-up for 4 turns first.");
       const findMorpho = arr => arr.findIndex(x => x && x.id === "m141");
@@ -4240,9 +4300,9 @@
           renderDuel();
         };
         acts.append(bp);
-        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "m141", "m142", "x8", "t54", "t51"].includes(c.id)) {
+        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "cb27", "m141", "m142", "x8", "t54", "t51"].includes(c.id)) {
           const be = document.createElement("button"); be.type = "button"; be.className = "ok";
-          be.textContent = c.id === "t51" ? "Summon 2 Plant Tokens" : c.id === "t54" ? "Poison Dart (1/Duel)" : c.id === "cb17" ? "Activate Effect (400 LP)" : c.id === "m142" ? ("Hatch (" + (c.faceUpTurns || 0) + "/4)") : c.id === "m141" ? "Put to Sleep" : "Activate Effect";
+          be.textContent = c.id === "t51" ? "Summon 2 Plant Tokens" : c.id === "t54" ? "Poison Dart (1/Duel)" : c.id === "cb27" ? "Coin Flip (1/Turn)" : c.id === "cb17" ? "Activate Effect (400 LP)" : c.id === "m142" ? ("Hatch (" + (c.faceUpTurns || 0) + "/4)") : c.id === "m141" ? "Put to Sleep" : "Activate Effect";
           be.disabled = c.id === "t54" ? (!!G.p1.dartweaverUsed) : c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length))
             : c.id === "m142" ? ((c.faceUpTurns || 0) < 4 || c.effectUsedTurn === G.turn)
             : (c.effectUsedTurn === G.turn);
