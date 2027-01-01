@@ -6,9 +6,6 @@
 <meta name="theme-color" content="#140f0c" />
 <title>FABLE DUEL</title>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
   :root {
     --bg: #0f0b08; --panel: #1c1410; --panel2: #261b15; --line: #6d4f28;
@@ -131,7 +128,7 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
     image-rendering: pixelated;
@@ -141,7 +138,7 @@
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
     image-rendering: pixelated;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -285,7 +282,7 @@
   .opp-card-back {
     width: 24px; height: 34px; border-radius: 4px;
     background-color: #140e0b;
-    background-image: url("backcard.webp"), url("backcard.webp"), url("backcard.wepp"), linear-gradient(145deg, #3b2416, #140e0b);
+    background-image: url("backcard.webp"), url("backcard.webp"), url("backcard.webp"), linear-gradient(145deg, #3b2416, #140e0b);
     background-size: cover, cover, auto;
     background-position: center, center, center;
     background-repeat: no-repeat;
@@ -472,7 +469,7 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
     image-rendering: pixelated;
@@ -482,7 +479,7 @@
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
     image-rendering: pixelated;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
@@ -622,7 +619,7 @@
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
   .opp-card-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     image-rendering: pixelated;
     width: 24px; height: 34px; border-radius: 4px;
     background: linear-gradient(145deg, #3b2416, #140e0b);
@@ -795,7 +792,7 @@
 
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     overflow: hidden;
     position: relative;
     display: flex;
@@ -1027,7 +1024,7 @@
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
     background-color: #140e0b !important;
-    background-image: url("backcard.wepp"), url("backcard.webp") !important;
+    background-image: url("backcard.webp"), url("backcard.webp") !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -1982,7 +1979,7 @@
     x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"],
   };
 
-  const CARD_BACK_ART = "backcard.wepp";
+  const CARD_BACK_ART = "backcard.webp";
   const SPRITES = { m21: "Solar arcanist.jpeg" };
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" || c.id === "t44" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
@@ -4432,154 +4429,7 @@
     const no = document.createElement("button"); no.type = "button"; no.textContent = "Keep Playing"; no.onclick = () => closeModal();
     wrap.append(yes, no); modal("Surrender?", "End the match and surrender?", wrap, false);
   };
-  const FB_CFG_KEY = "kb275_firebase_cfg_v1";
-  let fbApp = null, fbAuth = null, fbDb = null, currentUser = null;
-
-  function initFirebaseFromConfig(cfg) {
-    if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === "undefined") return false;
-    try {
-      if (!firebase.apps.length) fbApp = firebase.initializeApp(cfg);
-      else fbApp = firebase.app();
-      fbAuth = firebase.auth();
-      fbDb = firebase.firestore();
-      fbAuth.onAuthStateChanged(user => {
-        currentUser = user || null;
-        renderAccountUI();
-        if (currentUser) {
-          const disp = currentUser.email || "Duelist";
-          $("p-name").value = disp.split("@")[0];
-          myName = $("p-name").value;
-          ensureUserDoc(currentUser);
-          loadFriendsList();
-        }
-      });
-      return true;
-    } catch (e) {
-      $("acct-status").textContent = "Firebase init error: " + (e.message || e);
-      return false;
-    }
-  }
-
-  async function ensureUserDoc(user) {
-    if (!fbDb || !user) return;
-    try {
-      await fbDb.collection("users").doc(user.uid).set({
-        email: (user.email || "").toLowerCase(),
-        updatedAt: Date.now()
-      }, { merge: true });
-    } catch (_) {}
-  }
-
-  async function loadFriendsList() {
-    if (!fbDb || !currentUser) return;
-    const listEl = $("friends-list"); listEl.innerHTML = "";
-    try {
-      const snap = await fbDb.collection("users").doc(currentUser.uid).collection("friends").get();
-      if (snap.empty) { listEl.innerHTML = '<div class="muted">No friends added yet.</div>'; return; }
-      snap.forEach(doc => {
-        const data = doc.data() || {};
-        const row = document.createElement("div"); row.className = "player-row";
-        row.innerHTML = "<div><strong>" + (data.email || doc.id) + '</strong> <span class="pill">FRIEND</span></div>';
-        const rm = document.createElement("button"); rm.type = "button"; rm.className = "small surr-btn"; rm.textContent = "Remove";
-        rm.onclick = async () => {
-          await fbDb.collection("users").doc(currentUser.uid).collection("friends").doc(doc.id).delete();
-          loadFriendsList();
-        };
-        row.appendChild(rm); listEl.appendChild(row);
-      });
-    } catch (e) {
-      listEl.innerHTML = '<div class="muted">Could not load friends: ' + (e.message || e) + '</div>';
-    }
-  }
-
-  function renderAccountUI() {
-    const signedIn = !!currentUser;
-    $("acct-pill").textContent = signedIn ? "SIGNED IN" : "SIGNED OUT";
-    $("btn-logout-email").style.display = signedIn ? "inline-block" : "none";
-    $("acct-friends-box").style.display = signedIn ? "block" : "none";
-    if (signedIn) $("acct-user-info").textContent = "Signed in as " + (currentUser.email || currentUser.uid) + " (UID: " + currentUser.uid + ")";
-  }
-
-  $("go-account").onclick = () => {
-    try { $("fb-cfg-json").value = localStorage.getItem(FB_CFG_KEY) || ""; } catch (_) {}
-    renderAccountUI();
-    $("acct-modal").classList.add("open");
-  };
-  $("acct-close").onclick = () => $("acct-modal").classList.remove("open");
-  $("btn-save-fb-cfg").onclick = () => {
-    try {
-      const raw = $("fb-cfg-json").value.trim();
-      const cfg = JSON.parse(raw);
-      localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
-      if (initFirebaseFromConfig(cfg)) $("acct-status").textContent = "Firebase connected. Sign up or sign in below.";
-    } catch (_) {
-      $("acct-status").textContent = "Invalid JSON config.";
-    }
-  };
-  function setAuthMode(mode) {
-    const isSignup = mode === "signup";
-    $("tab-mode-signin").classList.toggle("active-f", !isSignup);
-    $("tab-mode-signup").classList.toggle("active-f", isSignup);
-    $("signin-form").style.display = isSignup ? "none" : "block";
-    $("signup-form").style.display = isSignup ? "block" : "none";
-  }
-  $("tab-mode-signin").onclick = () => setAuthMode("signin");
-  $("tab-mode-signup").onclick = () => setAuthMode("signup");
-
-  $("btn-signup-email").onclick = async () => {
-    if (!fbAuth) return $("acct-status").textContent = "Save Firebase config first.";
-    const email = $("signup-email").value.trim();
-    const p1 = $("signup-pass").value;
-    const p2 = $("signup-pass2").value;
-    if (!email) return $("acct-status").textContent = "Enter an email.";
-    if (p1.length < 6) return $("acct-status").textContent = "Password must be at least 6 characters.";
-    if (p1 !== p2) return $("acct-status").textContent = "Passwords do not match.";
-    try {
-      const cred = await fbAuth.createUserWithEmailAndPassword(email, p1);
-      if (cred && cred.user && typeof cred.user.sendEmailVerification === "function") {
-        await cred.user.sendEmailVerification();
-      }
-      await ensureUserDoc(cred.user);
-      $("acct-status").textContent = "Confirmation email sent to " + email + "! Verify it, then sign in to add friends.";
-      setAuthMode("signin");
-      $("signin-email").value = email;
-    } catch (e) { $("acct-status").textContent = e.message || "Sign up failed."; }
-  };
-  $("btn-login-email").onclick = async () => {
-    if (!fbAuth) return $("acct-status").textContent = "Save Firebase config first.";
-    try {
-      const cred = await fbAuth.signInWithEmailAndPassword($("signin-email").value.trim(), $("signin-pass").value);
-      if (cred && cred.user && !cred.user.emailVerified) {
-        $("acct-status").textContent = "Signed in, but your email isn't verified yet. Check your inbox for the confirmation link.";
-      } else {
-        $("acct-status").textContent = "Signed in! You can now manage your friends list.";
-      }
-    } catch (e) { $("acct-status").textContent = e.message || "Sign in failed."; }
-  };
-  $("btn-logout-email").onclick = async () => {
-    if (fbAuth) await fbAuth.signOut();
-    $("acct-status").textContent = "Signed out.";
-  };
-  $("btn-add-friend").onclick = async () => {
-    if (!fbDb || !currentUser) return;
-    const val = $("friend-input").value.trim().toLowerCase();
-    if (!val) return;
-    let friendUid = val, friendEmail = val;
-    if (val.includes("@")) {
-      const q = await fbDb.collection("users").where("email", "==", val).limit(1).get();
-      if (!q.empty) friendUid = q.docs[0].id;
-    }
-    await fbDb.collection("users").doc(currentUser.uid).collection("friends").doc(friendUid).set({ email: friendEmail, addedAt: Date.now() });
-    $("friend-input").value = "";
-    $("acct-status").textContent = "Added " + friendEmail + " to your friends list.";
-    loadFriendsList();
-  };
-
-  try {
-    const savedCfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
-    if (savedCfg) initFirebaseFromConfig(savedCfg);
-  } catch (_) {}
-
+  // Account & Friends is currently a Coming Soon modal (dead Firebase handlers removed to prevent runtime errors).
 
   window.addEventListener("beforeunload", notifyMatchLeave);
 })();
