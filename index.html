@@ -1192,6 +1192,31 @@
   .pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
   .pack-card { background: var(--panel2); border: 2px solid var(--gold); border-radius: 10px; padding: 12px; text-align: center; }
 
+  /* First-duel Campaign flash + camera-spin transition */
+  .camp-flash-overlay {
+    pointer-events: none; position: fixed; inset: 0; z-index: 160; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, #fff8dc 0%, #f0c05a 45%, rgba(240,192,90,0) 80%);
+  }
+  .camp-flash-overlay.flash { animation: campFlashPop 0.75s ease-out forwards; }
+  @keyframes campFlashPop {
+    0%   { opacity: 0; }
+    20%  { opacity: 0.96; }
+    100% { opacity: 0; }
+  }
+  .wrap.cam-spin-intro {
+    perspective: 1200px;
+    transform-style: preserve-3d;
+    animation: campCameraSpin 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes campCameraSpin {
+    0%   { transform: rotateY(0deg) scale(1.03); }
+    50%  { transform: rotateY(180deg) scale(0.97); }
+    100% { transform: rotateY(360deg) scale(1); }
+  }
+  .wrap.cam-spin-intro #s-duel .board-half {
+    transform: rotateY(0deg);
+  }
+
 </style>
 </head>
 <body>
@@ -1507,6 +1532,7 @@
 </div>
 
 <div id="phase-banner" class="banner-overlay"><div class="banner-box"><div class="banner-title" id="pb-title">TURN 1</div><div class="banner-sub" id="pb-sub">MAIN PHASE 1</div></div></div>
+<div id="camp-flash" class="camp-flash-overlay"></div>
 <div id="modal" class="modal-bg"><div class="modal-card"><h3 id="m-title">Notice</h3><div id="m-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div id="m-extra"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="m-ok">OK</button></div></div></div>
 <div id="view-modal" class="modal-bg" style="z-index:130;"><div class="modal-card" style="max-width:980px;width:min(92vw,980px);max-height:92dvh;overflow-y:auto;"><h3 id="vm-title">Card</h3><img id="vm-art" class="vm-art" alt="" style="display:none;" /><div id="vm-mods" class="viewer-mod" style="display:none;"></div><div id="vm-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="vm-ok">Close</button></div></div></div>
 <div id="acct-modal" class="modal-bg" style="z-index:135;">
@@ -5027,14 +5053,67 @@
     });
   }
 
+  function playCampaignStartTransition(onReady) {
+    const flashEl = $("camp-flash");
+    const wrapEl = document.querySelector(".wrap");
+    if (flashEl) { flashEl.classList.remove("flash"); void flashEl.offsetWidth; flashEl.classList.add("flash"); }
+    if (wrapEl) { wrapEl.classList.remove("cam-spin-intro"); void wrapEl.offsetWidth; wrapEl.classList.add("cam-spin-intro"); }
+    if (typeof onReady === "function") onReady();
+    setTimeout(() => {
+      if (wrapEl) wrapEl.classList.remove("cam-spin-intro");
+      if (flashEl) flashEl.classList.remove("flash");
+    }, 1400);
+  }
+
   function startCampaignDuel(rv) {
-    isCampaign = true; isSolo = true; isSoloCoin = false; activeRival = rv;
-    soloDiff = rv.diff; role = "host"; oppName = rv.name;
-    ensureCampDecks();
-    const activeCD = CAMP.decks[CAMP.activeDeckIdx] || CAMP.decks[0];
-    const pCards = shuffleDeck((activeCD.cards.length >= 40 ? activeCD.cards : CAMP.deck).slice(0, 60));
-    const cCards = shuffleDeck((STARTERS[rv.deckIdx] || STARTERS[0]).cards);
-    initDuel(true, $("p-name").value.trim() || "You", rv.name, 0, rv.deckIdx, pCards, cCards);
+    const setupAndInit = () => {
+      isCampaign = true; isSolo = true; isSoloCoin = false; activeRival = rv;
+      soloDiff = rv.diff; role = "host"; oppName = rv.name;
+      ensureCampDecks();
+      const activeCD = CAMP.decks[CAMP.activeDeckIdx] || CAMP.decks[0];
+      const baseCards = (activeCD.cards && activeCD.cards.length >= 40) ? activeCD.cards : (CAMP.deck && CAMP.deck.length >= 40 ? CAMP.deck : STARTERS[0].cards);
+      const pCards = shuffleDeck(baseCards.slice(0, 60));
+      const cCards = shuffleDeck((STARTERS[rv.deckIdx] || STARTERS[0]).cards);
+      initDuel(true, $("p-name").value.trim() || "You", rv.name, 0, rv.deckIdx, pCards, cCards);
+    };
+    const totalWins = Object.values((CAMP && CAMP.wins) || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+    if (!CAMP.introShown && totalWins === 0) {
+      const starterDeck = STARTERS[0];
+      const wrap = document.createElement("div");
+      wrap.className = "row";
+      wrap.style.justifyContent = "center";
+      wrap.style.marginTop = "10px";
+      const duelBtn = document.createElement("button");
+      duelBtn.type = "button";
+      duelBtn.className = "primary";
+      duelBtn.textContent = "Let's Duel!";
+      duelBtn.onclick = () => {
+        closeModal();
+        CAMP.introShown = true;
+        ensureCampDecks();
+        const activeCD = CAMP.decks[CAMP.activeDeckIdx] || CAMP.decks[0];
+        if (!activeCD.cards || activeCD.cards.length < 40) {
+          activeCD.cards = starterDeck.cards.slice();
+          activeCD.extra = (starterDeck.extra || []).slice(0, MAX_EXTRA_BINDS);
+          CAMP.deck = activeCD.cards.slice();
+        }
+        saveCamp();
+        playCampaignStartTransition(setupAndInit);
+      };
+      wrap.appendChild(duelBtn);
+      modal(
+        rv.name + " — First Duel",
+        "\"Looks like it's your first time stepping up to a real duel.\"
+
+\"Here—take this deck (" + starterDeck.name + ") so you're not going in empty-handed.\"
+
+\"Let's duel and see what you can do!\"",
+        wrap,
+        false
+      );
+      return;
+    }
+    setupAndInit();
   }
 
   function handleCampaignResult(iWon) {
@@ -5140,4 +5219,4 @@
 })();
 </script>
 </body>
-</html>
+</html
