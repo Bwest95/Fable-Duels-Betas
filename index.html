@@ -1562,7 +1562,7 @@
 
   $("go-solo").onclick = () => show("s-solo");
   $("go-2p").onclick = () => show("s-lobby");
-  $("go-db").onclick = () => show("s-db");
+  $("go-db").onclick = () => { isCampDB = false; dbSlot = 0; show("s-db"); };
   $("go-guide").onclick = () => show("s-guide");
   document.querySelectorAll(".back-menu").forEach(b => { b.onclick = returnToMainMenu; });
   if ($("acct-close")) $("acct-close").onclick = () => { if ($("acct-modal")) $("acct-modal").classList.remove("open"); };
@@ -2069,6 +2069,32 @@
   if (!Array.isArray(customDecks)) customDecks = Array.from({ length: 5 }, (_, i) => ({ name: "Custom Deck " + (i + 1), cards: [], extra: [] }));
   customDecks.forEach(d => { if (!Array.isArray(d.extra)) d.extra = []; });
   const allDecks = () => STARTERS.concat(customDecks);
+  function ensureCampDecks() {
+    if (!CAMP) return [];
+    if (!Array.isArray(CAMP.decks) || CAMP.decks.length !== 5) {
+      const baseDeck = (Array.isArray(CAMP.deck) && CAMP.deck.length >= 40) ? CAMP.deck.slice(0, 60) : CAMP.trunk.slice(0, 40);
+      CAMP.decks = Array.from({ length: 5 }, (_, i) => ({
+        name: "Campaign Deck " + (i + 1),
+        cards: i === 0 ? baseDeck.slice() : [],
+        extra: []
+      }));
+    }
+    CAMP.decks.forEach((d, i) => {
+      if (!d.name) d.name = "Campaign Deck " + (i + 1);
+      if (!Array.isArray(d.cards)) d.cards = [];
+      if (!Array.isArray(d.extra)) d.extra = [];
+    });
+    if (typeof CAMP.activeDeckIdx !== "number" || CAMP.activeDeckIdx < 0 || CAMP.activeDeckIdx > 4) CAMP.activeDeckIdx = 0;
+    return CAMP.decks;
+  }
+  function getDBDecks() { return isCampDB ? ensureCampDecks() : allDecks(); }
+  function getDBActiveDeck() {
+    const list = getDBDecks();
+    if (dbSlot < 0 || dbSlot >= list.length) dbSlot = 0;
+    return list[dbSlot];
+  }
+  function isDBDeckLocked() { return !isCampDB && dbSlot < STARTERS.length; }
+
   const deckExtra = d => Array.isArray(d && d.extra) ? d.extra.slice(0, MAX_EXTRA_BINDS) : [];
   function getAvailableBindsForDeck(deckIdx) {
     const d = allDecks()[deckIdx] || STARTERS[0];
@@ -2076,7 +2102,7 @@
     return ex.length ? ex.map(byId).filter(Boolean) : CARDS.filter(c => c.type === "bind").slice(0, MAX_EXTRA_BINDS);
   }
 
-  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbSubtypeFilter = "all", dbAttrFilter = "all", dbRangeFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
+  let isCampDB = false, dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbSubtypeFilter = "all", dbAttrFilter = "all", dbRangeFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0, oppDeckCards = null;
   let myRps = null, oppRps = null, myCoin = null, isSoloCoin = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
@@ -2430,7 +2456,7 @@
     const oldArt = document.querySelector(".viewer-box .card-art"); if (oldArt) oldArt.remove();
     const artUrl = cardSprite(c.id);
     const descEl = $("v-desc");
-    const d = allDecks()[dbSlot], ex = deckExtra(d);
+    const d = getDBActiveDeck(), ex = deckExtra(d);
     const copies = c.type === "bind" ? ex.filter(x => x === id).length : d.cards.filter(x => x === id).length;
     const rng = (c.range || "melee").toUpperCase();
     $("v-name").textContent = c.name;
@@ -2458,26 +2484,47 @@
       descEl.style.display = "";
       descEl.textContent = c.desc || "";
     }
+    const lockedDeck = isDBDeckLocked();
+    const ownedCount = isCampDB ? CAMP.trunk.filter(x => x === id).length : 99;
     if (c.type === "bind") {
-      $("v-add").disabled = !!d.starter || ex.length >= MAX_EXTRA_BINDS;
-      $("v-rem").disabled = !!d.starter || copies <= 0;
+      $("v-add").disabled = lockedDeck || ex.length >= MAX_EXTRA_BINDS || (isCampDB && copies >= ownedCount);
+      $("v-rem").disabled = lockedDeck || copies <= 0;
     } else {
-      const maxCopies = getCardLimit(c);
-      $("v-add").disabled = !!d.starter || copies >= maxCopies || d.cards.length >= 60;
-      $("v-rem").disabled = !!d.starter || copies <= 0;
+      const maxCopies = Math.min(getCardLimit(c), isCampDB ? ownedCount : 99);
+      $("v-add").disabled = lockedDeck || copies >= maxCopies || d.cards.length >= 60;
+      $("v-rem").disabled = lockedDeck || copies <= 0;
     }
   }
 
     function renderDB() {
+    const backBtn = document.querySelector("#s-db .back-menu");
+    if (backBtn) {
+      backBtn.textContent = isCampDB ? "← Campaign" : "← Menu";
+      backBtn.onclick = isCampDB ? () => { isCampDB = false; renderCampaign(); show("s-campaign"); } : returnToMainMenu;
+    }
     const slots = $("db-slots"); slots.innerHTML = "";
-    allDecks().forEach((d, idx) => {
+    const slotList = getDBDecks();
+    slotList.forEach((d, idx) => {
       const b = document.createElement("button"); b.type = "button"; b.style.textAlign = "left";
-      b.style.borderColor = dbSlot === idx ? "var(--gold)" : "var(--line)";
-      b.textContent = d.name + " (" + d.cards.length + "/" + deckExtra(d).length + "B)";
+      const isAct = isCampDB && idx === CAMP.activeDeckIdx;
+      b.style.borderColor = dbSlot === idx ? "var(--gold)" : (isAct ? "#5ef29d" : "var(--line)");
+      b.textContent = (isAct ? "★ " : "") + d.name + " (" + d.cards.length + "/" + deckExtra(d).length + "B)";
       b.onclick = () => { dbSlot = idx; renderDB(); }; slots.appendChild(b);
     });
-    const d = allDecks()[dbSlot], ex = deckExtra(d);
-    $("db-name").value = d.name; $("db-name").disabled = !!d.starter;
+    if (isCampDB) {
+      const setActBtn = document.createElement("button");
+      setActBtn.type = "button";
+      setActBtn.className = "small ok";
+      setActBtn.style.marginTop = "6px";
+      const curD = getDBActiveDeck();
+      const canSet = curD && curD.cards.length >= 40 && curD.cards.length <= 60;
+      setActBtn.disabled = !canSet || dbSlot === CAMP.activeDeckIdx;
+      setActBtn.textContent = dbSlot === CAMP.activeDeckIdx ? "★ Active Campaign Deck" : "Set as Active Deck";
+      setActBtn.onclick = () => { CAMP.activeDeckIdx = dbSlot; CAMP.deck = curD.cards.slice(); saveCamp(); renderDB(); };
+      slots.appendChild(setActBtn);
+    }
+    const d = getDBActiveDeck(), ex = deckExtra(d);
+    $("db-name").value = d.name; $("db-name").disabled = isDBDeckLocked();
     $("db-count").textContent = d.cards.length; $("db-extra-count").textContent = ex.length;
     $("db-valid").textContent = (d.cards.length >= 40 && d.cards.length <= 60) ? "Main Deck Valid ✓" : "Need 40–60 Main";
 
@@ -2507,7 +2554,9 @@
     document.querySelectorAll("[data-ef]").forEach(b => b.classList.toggle("active-f", b.dataset.ef === dbEffectFilter));
 
     const q = dbSearch.toLowerCase().trim();
+    const campOwnedSet = isCampDB ? new Set(CAMP.trunk) : null;
     let filtered = CARDS.filter(c => {
+      if (campOwnedSet && !campOwnedSet.has(c.id)) return false;
       if (dbFilter !== "all" && c.type !== dbFilter) return false;
       if ((dbFilter === "all" || dbFilter === "monster") && c.type === "monster") {
         if (dbEffectFilter === "effect" && !c.isEffect) return false;
@@ -2570,22 +2619,44 @@
   document.querySelectorAll("[data-ef]").forEach(b => b.onclick = () => { dbEffectFilter = b.dataset.ef; renderDB(); });
   document.querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { dbSubtypeFilter = b.dataset.sf; renderDB(); });
   $("v-add").onclick = () => {
-    if (dbSlot < STARTERS.length) return;
-    const d = customDecks[dbSlot - STARTERS.length], c = byId(viewId); if (!c) return;
-    if (c.type === "bind") { if (!Array.isArray(d.extra)) d.extra = []; if (d.extra.length < MAX_EXTRA_BINDS) { d.extra.push(viewId); renderDB(); } }
-    else { const maxCopies = getCardLimit(c); if (d.cards.length < 60 && d.cards.filter(x => x === viewId).length < maxCopies) { d.cards.push(viewId); renderDB(); } }
+    if (isDBDeckLocked()) return;
+    const d = getDBActiveDeck(), c = byId(viewId); if (!c) return;
+    const owned = isCampDB ? CAMP.trunk.filter(x => x === viewId).length : 99;
+    if (c.type === "bind") {
+      if (!Array.isArray(d.extra)) d.extra = [];
+      if (d.extra.length < MAX_EXTRA_BINDS && (!isCampDB || d.extra.filter(x => x === viewId).length < owned)) {
+        d.extra.push(viewId); if (isCampDB) saveCamp(); renderDB();
+      }
+    } else {
+      const maxCopies = Math.min(getCardLimit(c), isCampDB ? owned : 99);
+      if (d.cards.length < 60 && d.cards.filter(x => x === viewId).length < maxCopies) {
+        d.cards.push(viewId); if (isCampDB) saveCamp(); renderDB();
+      }
+    }
   };
   $("v-rem").onclick = () => {
-    if (dbSlot < STARTERS.length) return;
-    const d = customDecks[dbSlot - STARTERS.length], c = byId(viewId); if (!c) return;
-    if (c.type === "bind" && Array.isArray(d.extra)) { const i = d.extra.indexOf(viewId); if (i !== -1) { d.extra.splice(i, 1); renderDB(); } }
-    else { const i = d.cards.indexOf(viewId); if (i !== -1) { d.cards.splice(i, 1); renderDB(); } }
+    if (isDBDeckLocked()) return;
+    const d = getDBActiveDeck(), c = byId(viewId); if (!c) return;
+    if (c.type === "bind" && Array.isArray(d.extra)) {
+      const i = d.extra.indexOf(viewId); if (i !== -1) { d.extra.splice(i, 1); if (isCampDB) saveCamp(); renderDB(); }
+    } else {
+      const i = d.cards.indexOf(viewId); if (i !== -1) { d.cards.splice(i, 1); if (isCampDB) saveCamp(); renderDB(); }
+    }
   };
   $("btn-save-deck").onclick = () => {
-    if (dbSlot < STARTERS.length) return modal("Starter Deck", "Starter decks are locked. Select a Custom Deck slot.");
-    const d = customDecks[dbSlot - STARTERS.length]; d.name = $("db-name").value.trim() || ("Custom Deck " + (dbSlot - STARTERS.length + 1));
+    if (isDBDeckLocked()) return modal("Starter Deck", "Starter decks are locked. Select a Custom Deck slot.");
+    const d = getDBActiveDeck();
+    if (isCampDB) {
+      d.name = $("db-name").value.trim() || ("Campaign Deck " + (dbSlot + 1));
+      d.extra = deckExtra(d);
+      if (dbSlot === CAMP.activeDeckIdx && d.cards.length >= 40 && d.cards.length <= 60) CAMP.deck = d.cards.slice();
+      saveCamp(); renderDB();
+      return modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
+    }
+    d.name = $("db-name").value.trim() || ("Custom Deck " + (dbSlot - STARTERS.length + 1));
     d.extra = deckExtra(d);
-    localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks)); renderDB(); modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
+    localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks)); renderDB();
+    modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
   };
 
   // ---------------- LOBBY + REJOIN + LIFECYCLE ----------------
@@ -4921,7 +4992,9 @@
   function startCampaignDuel(rv) {
     isCampaign = true; isSolo = true; isSoloCoin = false; activeRival = rv;
     soloDiff = rv.diff; role = "host"; oppName = rv.name;
-    const pCards = shuffleDeck(CAMP.deck.slice(0, 60));
+    ensureCampDecks();
+    const activeCD = CAMP.decks[CAMP.activeDeckIdx] || CAMP.decks[0];
+    const pCards = shuffleDeck((activeCD.cards.length >= 40 ? activeCD.cards : CAMP.deck).slice(0, 60));
     const cCards = shuffleDeck((STARTERS[rv.deckIdx] || STARTERS[0]).cards);
     initDuel(true, $("p-name").value.trim() || "You", rv.name, 0, rv.deckIdx, pCards, cCards);
   }
@@ -5005,7 +5078,7 @@
   $("go-campaign").onclick = () => { isCampaign = false; renderCampaign(); show("s-campaign"); };
   document.querySelectorAll("[data-ctier]").forEach(btn => btn.onclick = () => { campTierTab = Number(btn.dataset.ctier); renderCampaign(); });
   $("btn-camp-shop").onclick = openBoosterShop;
-  $("btn-camp-deck").onclick = openCampaignDeckModal;
+  $("btn-camp-deck").onclick = () => { ensureCampDecks(); isCampDB = true; dbSlot = CAMP.activeDeckIdx || 0; dbFilter = "all"; dbEffectFilter = "all"; dbSubtypeFilter = "all"; dbAttrFilter = "all"; dbRangeFilter = "all"; dbClassFilter = "all"; dbSort = "default"; dbSearch = ""; $("db-search").value = ""; show("s-db"); };
 
   window.addEventListener("beforeunload", notifyMatchLeave);
 })();
