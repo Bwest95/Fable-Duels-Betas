@@ -6,9 +6,6 @@
 <meta name="theme-color" content="#140f0c" />
 <title>FABLE DUEL</title>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
   :root {
     --bg: #0f0b08; --panel: #1c1410; --panel2: #261b15; --line: #6d4f28;
@@ -25,7 +22,7 @@
   button, input, select, textarea { font-family: inherit; }
   button {
     border: 1px solid var(--gold); background: #332418; color: var(--text);
-    border-radius: 8px; padding: 9px 13px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+    border-radius: 8px; padding: 9px 13px; font-weight: 700; cursor: pointer;
   }
   button.primary { background: linear-gradient(180deg, #9c2929, #611515); color: #fff1cc; }
   button.ok { background: var(--ok); color: #fff; border-color: #6ee09f; }
@@ -72,7 +69,7 @@
   .rng-ranged { background: #2b6645; color: #e2ffef; }
   .rng-melee { background: #6b4321; color: #fff0d6; }
 
-  .menu-box { max-width: 440px; margin: 60px auto; text-align: center; padding: 28px 20px; position: relative; z-index: 5; }
+  .menu-box { max-width: 440px; margin: 60px auto; text-align: center; padding: 28px 20px; }
   .menu-box h1 { font-size: 2.5rem; letter-spacing: 3px; margin-bottom: 18px; }
   .menu-btns { display: flex; flex-direction: column; gap: 10px; }
   .menu-btns button { padding: 14px; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
@@ -131,7 +128,7 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
     image-rendering: pixelated;
@@ -141,7 +138,7 @@
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
     image-rendering: pixelated;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -159,8 +156,9 @@
     display: flex; flex-direction: column; height: 100%; min-height: 520px;
   }
   .viewer-desc {
-    background: #f3eadb; color: #1b130e; border-radius: 6px; padding: 12px;
-    font-size: 0.88rem; margin: 10px 0; line-height: 1.4; flex: 1;
+    background: #f3eadb; color: #1b130e; border-radius: 8px; padding: 14px;
+    font-size: 0.92rem; margin: 10px 0; line-height: 1.45; flex: 1;
+    border: 1px solid rgba(109, 79, 40, 0.35);
   }
   .card-art {
     width: 104%; margin-left: -2%; flex: 1 1 auto; min-height: 350px; height: auto;
@@ -285,7 +283,7 @@
   .opp-card-back {
     width: 24px; height: 34px; border-radius: 4px;
     background-color: #140e0b;
-    background-image: url("backcard.webp"), url("backcard.webp"), url("backcard.wepp"), linear-gradient(145deg, #3b2416, #140e0b);
+    background-image: url("backcard.webp"), url("backcard.webp"), url("backcard.webp"), linear-gradient(145deg, #3b2416, #140e0b);
     background-size: cover, cover, auto;
     background-position: center, center, center;
     background-repeat: no-repeat;
@@ -370,12 +368,13 @@
   .gy-list { display: flex; flex-direction: column; gap: 5px; max-height: 45dvh; overflow-y: auto; text-align: left; margin-top: 8px; }
   .pick-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; width: 100%; }
 
-  .banner-overlay { pointer-events: none; position: fixed; right: 18px; top: 76px; z-index: 120; display: flex; justify-content: flex-end; opacity: 0; }
-  .banner-overlay.show { animation: sideBannerPop 1.6s ease-out forwards; }
-  .banner-box { background: linear-gradient(135deg, rgba(28,18,12,0.97), rgba(15,10,7,0.97)); border: 2px solid var(--gold); border-left: 6px solid var(--gold); border-radius: 10px; padding: 12px 18px; text-align: right; min-width: 220px; max-width: 340px; box-shadow: 0 8px 28px rgba(0,0,0,0.85); }
-  .banner-title { font-size: clamp(1.1rem, 2.4vw, 1.55rem); font-weight: 900; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
-  .banner-sub { font-size: 0.82rem; font-weight: 700; color: #f6ede0; margin-top: 2px; }
-  @keyframes sideBannerPop { 0% { opacity: 0; transform: translateX(48px); } 16% { opacity: 1; transform: translateX(0); } 82% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(36px); } }
+  .banner-overlay { pointer-events: none; position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; opacity: 0; background: rgba(0,0,0,0.28); }
+  .banner-overlay.show { animation: centerBannerPop 1.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .banner-overlay.your-turn .banner-box { border-color: #ffe28a; box-shadow: 0 0 48px rgba(240, 192, 90, 0.72), 0 14px 40px rgba(0,0,0,0.92); transform: scale(1.06); }
+  .banner-box { background: linear-gradient(155deg, rgba(38,24,15,0.98), rgba(14,10,7,0.98)); border: 3px solid var(--gold); border-radius: 16px; padding: 22px 36px; text-align: center; min-width: min(320px, 86vw); max-width: min(560px, 92vw); box-shadow: 0 12px 38px rgba(0,0,0,0.9); }
+  .banner-title { font-size: clamp(1.8rem, 5vw, 3.1rem); font-weight: 950; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; text-shadow: 0 4px 18px rgba(0,0,0,0.9); }
+  .banner-sub { font-size: clamp(0.95rem, 2.4vw, 1.25rem); font-weight: 800; color: #fff6e5; margin-top: 6px; letter-spacing: 1px; }
+  @keyframes centerBannerPop { 0% { opacity: 0; transform: scale(0.76); } 16% { opacity: 1; transform: scale(1.04); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
 
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.84); align-items: center; justify-content: center; z-index: 99; padding: 14px; }
   .modal-bg.open { display: flex; }
@@ -472,7 +471,7 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
     image-rendering: pixelated;
@@ -482,7 +481,7 @@
     align-items: center; justify-content: center; font-weight: 900;
   }
   .c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
     image-rendering: pixelated;
     border: 2px dashed #7ef2b0; color: #c7f9dc;
@@ -622,7 +621,7 @@
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
   .opp-card-back {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     image-rendering: pixelated;
     width: 24px; height: 34px; border-radius: 4px;
     background: linear-gradient(145deg, #3b2416, #140e0b);
@@ -795,7 +794,7 @@
 
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
-    background: #140e0b url("backcard.webp"), url("backcard.wepp") center/cover no-repeat;
+    background: #140e0b url("backcard.webp"), url("backcard.webp") center/cover no-repeat;
     overflow: hidden;
     position: relative;
     display: flex;
@@ -1027,7 +1026,7 @@
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
     background-color: #140e0b !important;
-    background-image: url("backcard.wepp"), url("backcard.webp") !important;
+    background-image: url("backcard.webp"), url("backcard.webp") !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -1176,6 +1175,49 @@
       transform: rotate(-90deg) scale(0.85) !important;
     }
   }
+
+  /* Campaign Mode UI */
+  .camp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+  .rival-card {
+    background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 10px;
+    display: flex; flex-direction: column; gap: 6px; text-align: left;
+  }
+  .rival-card.gatekeeper { border-color: #ff9f43; background: linear-gradient(160deg, #322014, #1c1410); }
+  .rival-card.cleared { border-color: #5ef29d; }
+  .rival-card.locked { opacity: 0.45; filter: grayscale(0.7); }
+  .rarity-badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 900; text-transform: uppercase; }
+  .rar-common { background: #5a5248; color: #f1e6d8; }
+  .rar-uncommon { background: #266b46; color: #d8ffea; }
+  .rar-rare { background: #20589c; color: #d8ecff; }
+  .rar-legendary { background: linear-gradient(90deg, #b8860b, #ff6b2b); color: #fff8d6; }
+  .pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .pack-card { background: var(--panel2); border: 2px solid var(--gold); border-radius: 10px; padding: 12px; text-align: center; }
+
+  /* First-duel Campaign flash + camera-spin transition */
+  .camp-flash-overlay {
+    pointer-events: none; position: fixed; inset: 0; z-index: 160; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, #fff8dc 0%, #f0c05a 45%, rgba(240,192,90,0) 80%);
+  }
+  .camp-flash-overlay.flash { animation: campFlashPop 0.75s ease-out forwards; }
+  @keyframes campFlashPop {
+    0%   { opacity: 0; }
+    20%  { opacity: 0.96; }
+    100% { opacity: 0; }
+  }
+  .wrap.cam-spin-intro {
+    perspective: 1200px;
+    transform-style: preserve-3d;
+    animation: campCameraSpin 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+  }
+  @keyframes campCameraSpin {
+    0%   { transform: rotateY(0deg) scale(1.03); }
+    50%  { transform: rotateY(180deg) scale(0.97); }
+    100% { transform: rotateY(360deg) scale(1); }
+  }
+  .wrap.cam-spin-intro #s-duel .board-half {
+    transform: rotateY(0deg);
+  }
+
 </style>
 </head>
 <body>
@@ -1185,12 +1227,11 @@
     <div class="panel menu-box">
       <h1>FABLE DUEL</h1>
       <div class="menu-btns">
-        <button type="button" class="primary" id="go-solo">Solo Mode</button>
-        <button type="button" id="go-2p">2P Mode</button>
+        <button type="button" class="ok" id="go-campaign">Campaign Mode</button>
+        <button type="button" class="primary" id="go-2p">2P Mode</button>
         <button type="button" id="go-db">Deck Builder</button>
         <button type="button" id="go-guide">How to Play &amp; Strategy</button>
         <button type="button" id="go-account">Account &amp; Friends</button>
-        <button type="button" id="go-campaign" disabled>Campaign — Coming Soon</button>
       </div>
     </div>
   </section>
@@ -1210,6 +1251,34 @@
       <label class="field-lbl" for="solo-cpu-deck">Opponent Deck</label>
       <select id="solo-cpu-deck"></select>
       <button type="button" class="primary" id="btn-start-solo" style="width:100%;margin-top:16px;padding:13px;">Start Solo Duel</button>
+    </div>
+  </section>
+
+  <section id="s-campaign" class="screen">
+    <div class="panel">
+      <div class="row between">
+        <button type="button" class="back-menu">← Menu</button>
+        <div class="row">
+          <span class="pill" id="camp-coins">💰 0 Coins</span>
+          <span class="pill" id="camp-tier-pill">Tier 1/4</span>
+          <span class="pill" id="camp-trunk-pill">Trunk: 50</span>
+        </div>
+      </div>
+      <div class="row between" style="margin-top:10px;">
+        <h2 style="margin:0;">Campaign Ladder (20 Rivals)</h2>
+        <div class="row">
+          <button type="button" class="small ok" id="btn-camp-shop">🛒 Booster Shop</button>
+          <button type="button" class="small" id="btn-camp-deck">🃏 Campaign Deck</button>
+        </div>
+      </div>
+      <div class="tab-bar" id="camp-tier-tabs">
+        <button type="button" class="tab-btn active-tab" data-ctier="1">Tier 1 (1–5)</button>
+        <button type="button" class="tab-btn" data-ctier="2">Tier 2 (6–10)</button>
+        <button type="button" class="tab-btn" data-ctier="3">Tier 3 (11–15)</button>
+        <button type="button" class="tab-btn" data-ctier="4">Tier 4 (16–20)</button>
+      </div>
+      <div class="status-line" id="camp-status">Defeat rivals in order. Beat each Tier's Gatekeeper (#5, #10, #15, #20) 3 times to advance!</div>
+      <div class="camp-grid" id="camp-rivals"></div>
     </div>
   </section>
 
@@ -1424,6 +1493,8 @@
         <div class="row between" style="margin-bottom:6px;">
           <div class="row">
             <span class="pill" id="duel-room-pill">DUEL</span>
+            <span class="pill" id="duel-net-pill" title="Connection status">●</span>
+            <button type="button" class="small" id="btn-force-sync" title="Re-send current game state & unlock UI" style="display:none;">↻ Sync</button>
             <span class="muted">Turn <strong id="d-turn" style="color:var(--gold);">1</strong> • <strong id="d-phase" style="color:var(--gold);">Main 1</strong></span>
           </div>
           <div class="row">
@@ -1461,6 +1532,7 @@
 </div>
 
 <div id="phase-banner" class="banner-overlay"><div class="banner-box"><div class="banner-title" id="pb-title">TURN 1</div><div class="banner-sub" id="pb-sub">MAIN PHASE 1</div></div></div>
+<div id="camp-flash" class="camp-flash-overlay"></div>
 <div id="modal" class="modal-bg"><div class="modal-card"><h3 id="m-title">Notice</h3><div id="m-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div id="m-extra"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="m-ok">OK</button></div></div></div>
 <div id="view-modal" class="modal-bg" style="z-index:130;"><div class="modal-card" style="max-width:980px;width:min(92vw,980px);max-height:92dvh;overflow-y:auto;"><h3 id="vm-title">Card</h3><img id="vm-art" class="vm-art" alt="" style="display:none;" /><div id="vm-mods" class="viewer-mod" style="display:none;"></div><div id="vm-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="vm-ok">Close</button></div></div></div>
 <div id="acct-modal" class="modal-bg" style="z-index:135;">
@@ -1492,7 +1564,12 @@
 
   let bannerTimer = null, bannerLock = false;
   function showPhaseBanner(title, sub, onComplete) {
-    const ov = $("phase-banner"); $("pb-title").textContent = title; $("pb-sub").textContent = sub || "";
+    const ov = $("phase-banner");
+    const combined = ((title || "") + " " + (sub || "")).toUpperCase();
+    const isYourTurn = combined.includes("YOUR TURN");
+    ov.classList.toggle("your-turn", isYourTurn);
+    $("pb-title").textContent = isYourTurn ? "YOUR TURN" : title;
+    $("pb-sub").textContent = isYourTurn ? (title + (sub ? " • " + sub : "")) : (sub || "");
     ov.classList.remove("show"); void ov.offsetWidth; ov.classList.add("show");
     bannerLock = true;
     if (typeof renderDuel === "function" && G) renderDuel();
@@ -1511,9 +1588,9 @@
     show("s-menu");
   }
 
-  $("go-solo").onclick = () => show("s-solo");
+  
   $("go-2p").onclick = () => show("s-lobby");
-  $("go-db").onclick = () => show("s-db");
+  $("go-db").onclick = () => { isCampDB = false; dbSlot = 0; show("s-db"); };
   $("go-guide").onclick = () => show("s-guide");
   document.querySelectorAll(".back-menu").forEach(b => { b.onclick = returnToMainMenu; });
   if ($("acct-close")) $("acct-close").onclick = () => { if ($("acct-modal")) $("acct-modal").classList.remove("open"); };
@@ -1735,7 +1812,7 @@
     M("cb03","Duskveil Adept (Batch)","Spellcaster",4,1600,1300,"An elite disciple of the dusk veil. Needs no trickery—his raw spellcraft overwhelms the unprepared.", false, "DARK", "ranged"),
     M("cb04","Riptide Hatchling","Dragon",2,600,400,"Limit 2. When destroyed on the battlefield and sent to the GY: pay 1000 LP; add 1 Astral Wyrm from your deck to your hand.", true, "WATER", "flyer"),
     M("cb05","Steamforge Wyrm","Dragon",7,2600,2100,"Cannot be Normal Summoned/Set. Special Summon by banishing 1 WATER and 1 FIRE monster from GY. If destroyed: pay 2000 LP to top-deck & skip next 2 Draw Phases.", true, "WATER", "flyer"),
-    M("cb06","Reefcoil Drake","Dragon",4,0,2600,"If attacked in DEF, after damage calculation change it to ATK.", true, "WATER", "flyer"),
+    M("cb06","Reefcoil Drake","Dragon",4,0,2100,"If attacked in DEF, after damage calculation change it to ATK.", true, "WATER", "flyer"),
     M("cb07","Astral Wyrm","Dragon",8,3000,2400,"Pure fire incarnate—no tricks, no mercy, just raw heat.", false, "FIRE", "flyer"),
     M("cb08","Tidecrest Drake","Dragon",4,1700,1700,"A sleek dragon carved from deep currents with balanced pressure.", false, "WATER", "flyer"),
     M("cb09","Dawnlit Herald","Spellcaster",4,1300,1200,"If destroyed while in ATK: add 1 Spell from GY to hand (except Bribe).", true, "LIGHT", "ranged"),
@@ -1775,7 +1852,7 @@
     M("x8","Sunken Grave Robber","Zombie",4,1200,900,"Limit 1. Ignition: Return 1 Trap card from your GY to your hand.", true, "WATER", "melee"),
     M("x9","Twice-Risen Husk","Zombie",2,300,200,"Must be destroyed twice in battle before going to the GY (no LP damage on first death). All Zombie Fables you control gain +200 ATK.", true, "EARTH", "melee"),
     M("x10","Moth Cocoon","Insect",2,0,1600,"After this card stays face-up on the field for 4 turns, transform it into Armored Caterpillar.",true,"WIND","melee"),
-    M("x11","Armored Caterpillar","Insect",4,300,2600,"Can only be summoned by Moth Cocoon. While this card is face-up on the field, your opponent can only attack with 1 monster per turn.",true,"EARTH","melee"),
+    M("x11","Armored Caterpillar","Insect",4,300,2400,"Can only be summoned by Moth Cocoon. While this card is face-up on the field, your opponent can only attack with 1 monster per turn.",true,"EARTH","melee"),
     M("x12","Hexfang Gremlin","Fiend",2,700,600,"Limit 1. FLIP: Target 1 Fable on the field; destroy it.", true, "DARK", "melee"),
     T("x13","Dragon Cage","Continuous","dragon_cage",0,"Continuous Trap: Target 1 Dragon Fable on the field; it cannot attack or be Tributed. When this card is destroyed, return that Dragon to its owner's hand.","manual",0),
     M("x14","Shadow-Ops Assassin","Fiend",5,2000,1400,"1 Tribute. If this card is destroyed by a Trap effect, Special Summon 1 Fiend Fable from your Deck with 1500 ATK or less.",true,"DARK","melee"),
@@ -1787,13 +1864,13 @@
     M("x20","Canopy Stalker","Plant",4,1200,300,"While you control a Plant Fable, this card cannot be targeted by attacks.",true,"EARTH","melee"),
     M("cb35","Aetherbrew Sovereign","Spellcaster",2,400,100,"FLIP: Look at your opponent's hand and choose 1 card to discard to their Graveyard.", true, "DARK", "ranged"),
     M("m142","Chrysalis Veil","Insect",2,200,400,"Limit 1. If this card stays face-up on the field for 4 turns without being destroyed: Special Summon 1 Monarchwing Morpho from your hand, deck, or GY.", true, "EARTH", "melee"),
-    M("cb36","Dusk Drake, the Bound Sovereign","Spellcaster",4,1900,2400,"Limit 1. No effect.", false, "DARK", "ranged"),
+    M("cb36","Dusk Drake, the Bound Sovereign","Spellcaster",4,1850,1950,"Limit 1. No effect.", false, "DARK", "ranged"),
     M("m143","Cretaceous Titan","Dinosaur",8,2900,2200,"2 Tributes. Gains +100 DEF for each Dinosaur in your Graveyard.",true,"EARTH","melee"),
 
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
     T("s3","Bunker","Continuous","bunker_lock",0,"Continuous Trap: While this card remains face-up on the field, Flyer Fables cannot attack Melee or Ranged Fables.","manual",0),
-    S("s4","Comic Mashup","Normal","bind_sub",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, substitute 1 missing Bind Material for 300 LP (max 2/duel)."),
+    S("s4","Bind Fetch","Normal","search_bind",1,"Limit 2. Add 1 Bind card from your Deck to your hand."),
     S("s5","Shatter Spell","Quick-Play","pop_st",1,"Limit 2. Quick-Play: Destroy 1 Spell or Trap card on your opponent's field. Can be played during the opponent's turn only if they are using a Spell or Trap card."),
     S("s6","Death Sentence","Normal","destroy_min_atk",0,"Limit 1. Destroy the opponent Fable with the lowest ATK."),
     M("s7","Dew-Shroud Seer","Spellcaster",2,700,1300,"FLIP: Gain 500 LP.",true,"WATER","ranged"), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Shadow Storm","Normal","shadow_storm",300,"Limit 1. Pay 300 LP, discard 1 card from your hand, and destroy all face-up Fables on your opponent's side of the field."),
@@ -1947,6 +2024,31 @@
     M("dn04","Crest-Spined Carnotaur","Dinosaur",4,1750,1200,"Steady mid-tier Dinosaur striker with balanced stats for early boards.",false,"EARTH","melee"),
     M("dn05","Amber-Horned Pachy","Dinosaur",5,2050,1850,"1 Tribute. Tough horned Dinosaur that holds the line after early trades.",false,"EARTH","melee"),
     M("pl04","Sun-Dew Fernling","Plant",3,1250,1450,"FLIP: Gain 300 LP.",true,"EARTH","melee"),
+    // ---- 20 Covenant Cards (4 mini-sets of 5) ----
+    M("covenant_m1","Pyre-Crowned Archon","Spellcaster",7,2650,2100,"Cannot be Normal Summoned/Set. Must be Special Summoned by Cinder Offering. Gains 200 ATK for each banished Spell.",true,"FIRE","ranged"),
+    S("covenant_s1","Cinder Offering","Normal","covenant_fire",7,"Banish 1–2 Fables from your field whose combined Level is 7+, then Special Summon Pyre-Crowned Archon from your hand (or GY if you banished a FIRE Fable)."),
+    M("covenant_m3","Ember-Ink Scribe","Spellcaster",3,1200,1100,"If banished for a Spell summon, add 1 Cinder Offering from your Deck to your hand.",true,"FIRE","ranged"),
+    M("covenant_m4","Cinder-Vein Acolyte","Dragon",4,1650,1200,"Counts as 1 Level higher when banished for a FIRE summon.",true,"FIRE","flyer"),
+    M("covenant_m5","Ash-Tether Wisp","Fiend",2,800,700,"When summoned, you may set 1 Spell from your GY (banished on End Phase).",true,"FIRE","melee"),
+
+    M("covenant_m6","Leviathan of the Vow","Dragon",7,2600,2300,"Cannot be Normal Summoned/Set. Must be Special Summoned by Brine Offering. Once per turn, switch 1 opponent Fable to DEF.",true,"WATER","flyer"),
+    S("covenant_s2","Brine Offering","Normal","covenant_water",7,"Banish 1–2 Fables from your field whose combined Level is 7+, then Special Summon Leviathan of the Vow from your hand."),
+    M("covenant_m8","Current-Weaver Diver","Reptile",4,1550,1500,"If banished for a summon, bounce 1 face-down S/T to hand.",true,"WATER","melee"),
+    M("covenant_m9","Pearl-Shell Herald","Spellcaster",3,1100,1400,"Counts as 1 Level higher when banished for a WATER summon.",true,"WATER","ranged"),
+    M("covenant_m10","Riptide Courier","Beast",2,900,800,"On summon, draw 1 card, then discard 1 card.",true,"WATER","melee"),
+
+    M("covenant_m11","Keep-Shatter Sovereign","Warrior",8,2800,2400,"Cannot be Normal Summoned/Set. Must be Special Summoned by Iron Offering. Deals piercing damage to DEF Fables.",true,"EARTH","melee"),
+    S("covenant_s3","Iron Offering","Normal","covenant_earth",8,"Banish 1–2 Fables from your field whose combined Level is 8+, then Special Summon Keep-Shatter Sovereign from your hand."),
+    M("covenant_m13","Bastion Page","Warrior",4,1600,1750,"If banished for a summon, gain 500 LP.",true,"EARTH","melee"),
+    M("covenant_m14","Rivet-Smith Mason","Machine",4,1500,1800,"Counts as 1 Level higher when banished for an EARTH summon.",true,"EARTH","ranged"),
+    M("covenant_m15","Banner-Scrap Squire","Warrior",2,950,900,"When Normal Summoned, add 1 Lv 4 EARTH Fable from your GY to your hand.",true,"EARTH","melee"),
+
+    M("covenant_m16","Vesper-Bound Regent","Fiend",8,2750,2250,"Cannot be Normal Summoned/Set. Must be Special Summoned by Umbra Offering. Once per turn, banish 1 card from either GY to lower 1 opponent Fable's ATK by 500 this turn.",true,"DARK","ranged"),
+    S("covenant_s4","Umbra Offering","Normal","covenant_dark",8,"Banish 1–2 Fables from your field whose combined Level is 8+, then Special Summon Vesper-Bound Regent from your hand (or GY if you banished 2 DARK Fables)."),
+    M("covenant_m18","Ledger-Ghoul Clerk","Zombie",4,1650,1250,"If banished for a summon, opponent mills 1 card from Deck to GY.",true,"DARK","melee"),
+    M("covenant_m19","Grimoire Moth","Insect",3,1200,1000,"Counts as 1 Level higher when banished for a DARK summon.",true,"DARK","flyer"),
+    M("covenant_m20","Crypt-Candle Imp","Fiend",2,850,750,"FLIP: Add 1 Umbra Offering or Vesper-Bound Regent from your Deck to your hand.",true,"DARK","melee"),
+
   ];
 
   let cardOverrides = {};
@@ -1975,15 +2077,16 @@
   }
 
   const BIND_RECIPES = {
-    x1: ["m21", "m2"], x2: ["m61", "m61", "m61"], x3: ["m86", "m62"], x4: ["m3", "m101"],
-    x5: ["m43", "m82"], x6: ["m22", "m88"], x7: ["m41", "m64"], x8: ["m4", "m94"],
-    x9: ["m66", "m108"], x10: ["m5", "m83"], x11: ["m60", "m102"], x12: ["m77", "m84"],
-    x13: ["m62", "m113"], x14: ["m54", "m100"], x15: ["m34", "m112"], x16: ["m68", "m46"],
-    x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"],
+    bd01: ["m21", "m22"], bd02: ["m39", "m33"], bd03: ["m1", "m5"], bd04: ["m6", "m14"],
+    bd05: ["m61", "m73"], bd06: ["m11", "m31"], bd07: ["m137", "m71"], bd08: ["m77", "m68"],
+    bd09: ["m3", "m65"], bd10: ["cb19", "s50"], bd11: ["m44", "m46"], bd12: ["m37", "m56"],
+    bd13: ["m101", "m102"], bd14: ["m135", "m115"], bd15: ["m41", "m48"], bd16: ["m51", "m45"],
+    bd17: ["m67", "m78"], bd18: ["t31", "t37"], bd19: ["x17", "s53"], bd20: ["x7", "x20"],
+    bd21: ["m79", "s13"], bd22: ["m143", "t25"],
   };
 
-  const CARD_BACK_ART = "backcard.wepp";
-  const SPRITES = { m21: "Solar arcanist.jpeg" };
+  const CARD_BACK_ART = "backcard.webp";
+  const SPRITES = {};
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" || c.id === "t44" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
@@ -1994,6 +2097,32 @@
   if (!Array.isArray(customDecks)) customDecks = Array.from({ length: 5 }, (_, i) => ({ name: "Custom Deck " + (i + 1), cards: [], extra: [] }));
   customDecks.forEach(d => { if (!Array.isArray(d.extra)) d.extra = []; });
   const allDecks = () => STARTERS.concat(customDecks);
+  function ensureCampDecks() {
+    if (!CAMP) return [];
+    if (!Array.isArray(CAMP.decks) || CAMP.decks.length !== 5) {
+      const baseDeck = (Array.isArray(CAMP.deck) && CAMP.deck.length >= 40) ? CAMP.deck.slice(0, 60) : CAMP.trunk.slice(0, 40);
+      CAMP.decks = Array.from({ length: 5 }, (_, i) => ({
+        name: "Campaign Deck " + (i + 1),
+        cards: i === 0 ? baseDeck.slice() : [],
+        extra: []
+      }));
+    }
+    CAMP.decks.forEach((d, i) => {
+      if (!d.name) d.name = "Campaign Deck " + (i + 1);
+      if (!Array.isArray(d.cards)) d.cards = [];
+      if (!Array.isArray(d.extra)) d.extra = [];
+    });
+    if (typeof CAMP.activeDeckIdx !== "number" || CAMP.activeDeckIdx < 0 || CAMP.activeDeckIdx > 4) CAMP.activeDeckIdx = 0;
+    return CAMP.decks;
+  }
+  function getDBDecks() { return isCampDB ? ensureCampDecks() : allDecks(); }
+  function getDBActiveDeck() {
+    const list = getDBDecks();
+    if (dbSlot < 0 || dbSlot >= list.length) dbSlot = 0;
+    return list[dbSlot];
+  }
+  function isDBDeckLocked() { return !isCampDB && dbSlot < STARTERS.length; }
+
   const deckExtra = d => Array.isArray(d && d.extra) ? d.extra.slice(0, MAX_EXTRA_BINDS) : [];
   function getAvailableBindsForDeck(deckIdx) {
     const d = allDecks()[deckIdx] || STARTERS[0];
@@ -2001,7 +2130,7 @@
     return ex.length ? ex.map(byId).filter(Boolean) : CARDS.filter(c => c.type === "bind").slice(0, MAX_EXTRA_BINDS);
   }
 
-  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbSubtypeFilter = "all", dbAttrFilter = "all", dbRangeFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
+  let isCampDB = false, dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbSubtypeFilter = "all", dbAttrFilter = "all", dbRangeFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0, oppDeckCards = null;
   let myRps = null, oppRps = null, myCoin = null, isSoloCoin = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
@@ -2145,6 +2274,9 @@
     if (String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
       mods.push({ from: "Twice-Risen Husk", text: "+200 ATK (Zombie)" });
     }
+    if (String(m.cardClass || "").includes("Warrior") && G[side].mon.some(x => x && !x.faceDown && x.id === "m10" && x.uid !== m.uid)) {
+      mods.push({ from: "Banner Bearer", text: "+200 ATK (Other Warrior)" });
+    }
     const hasBunker = isBunkerActiveOnField();
     if ((m.range || "melee") === "melee" && G[side].st.some(s => s && !s.faceDown && s.eff === "turret_buff")) {
       mods.push({ from: "Turret", text: (hasBunker ? "+300 ATK" : "+200 ATK") + " & can attack Flyers" });
@@ -2193,6 +2325,9 @@
     if (!m.faceDown && String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
       atkBonus += 200;
     }
+    if (!m.faceDown && String(m.cardClass || "").includes("Warrior") && G[side].mon.some(x => x && !x.faceDown && x.id === "m10" && x.uid !== m.uid)) {
+      atkBonus += 200;
+    }
     if (!m.faceDown) {
       const hasBunker = isBunkerActiveOnField();
       if ((m.range || "melee") === "melee" && G[side].st.some(s => s && !s.faceDown && s.eff === "turret_buff")) {
@@ -2229,6 +2364,10 @@
     }
     let finalAtk = Math.max(0, m.atk + atkBonus);
     if (m.necroCapped) finalAtk = Math.min(finalAtk, 1500);
+    if (m.id === "covenant_m1" && !m.faceDown) {
+      const banSpells = ensureBanished(side).filter(c => c && c.type === "spell").length;
+      if (banSpells > 0) { atkBonus += banSpells * 200; finalAtk = Math.max(0, m.atk + atkBonus); }
+    }
     return { atk: finalAtk, def: Math.max(0, m.def + defBonus), atkBonus, defBonus };
   }
   function cleanupEquips(side, deadMonUid) { if (!deadMonUid || !G || !G[side]) return; G[side].st.forEach((s, idx) => { if (s && s.equippedUid === deadMonUid) { sendToGY(side, s); G[side].st[idx] = null; } }); }
@@ -2249,6 +2388,7 @@
 
   function viewCardPopup(c, sideForStats) {
     if (!c) return;
+    if (sideForStats === "p2" && c.faceDown) return;
     const vmArt = $("vm-art"), artUrl = cardSprite(c.id);
     if (artUrl) { vmArt.src = artUrl; vmArt.alt = c.name; vmArt.style.display = "block"; } else { vmArt.style.display = "none"; vmArt.src = ""; }
     const rng = (c.range || "melee").toUpperCase();
@@ -2350,7 +2490,7 @@
     const oldArt = document.querySelector(".viewer-box .card-art"); if (oldArt) oldArt.remove();
     const artUrl = cardSprite(c.id);
     const descEl = $("v-desc");
-    const d = allDecks()[dbSlot], ex = deckExtra(d);
+    const d = getDBActiveDeck(), ex = deckExtra(d);
     const copies = c.type === "bind" ? ex.filter(x => x === id).length : d.cards.filter(x => x === id).length;
     const rng = (c.range || "melee").toUpperCase();
     $("v-name").textContent = c.name;
@@ -2373,31 +2513,61 @@
           insertedArt = anchor.nextElementSibling;
         }
       }
-      if (insertedArt) insertedArt.onclick = () => viewCardPopup(c, null);
+      if (insertedArt) {
+        insertedArt.onerror = () => {
+          insertedArt.remove();
+          if (descEl) {
+            descEl.style.display = "";
+            descEl.textContent = c.desc || "";
+          }
+        };
+        insertedArt.onclick = () => viewCardPopup(c, null);
+      }
     } else if (descEl) {
       descEl.style.display = "";
       descEl.textContent = c.desc || "";
     }
+    const lockedDeck = isDBDeckLocked();
+    const ownedCount = isCampDB ? CAMP.trunk.filter(x => x === id).length : 99;
     if (c.type === "bind") {
-      $("v-add").disabled = !!d.starter || ex.length >= MAX_EXTRA_BINDS;
-      $("v-rem").disabled = !!d.starter || copies <= 0;
+      $("v-add").disabled = lockedDeck || ex.length >= MAX_EXTRA_BINDS || (isCampDB && copies >= ownedCount);
+      $("v-rem").disabled = lockedDeck || copies <= 0;
     } else {
-      const maxCopies = getCardLimit(c);
-      $("v-add").disabled = !!d.starter || copies >= maxCopies || d.cards.length >= 60;
-      $("v-rem").disabled = !!d.starter || copies <= 0;
+      const maxCopies = Math.min(getCardLimit(c), isCampDB ? ownedCount : 99);
+      $("v-add").disabled = lockedDeck || copies >= maxCopies || d.cards.length >= 60;
+      $("v-rem").disabled = lockedDeck || copies <= 0;
     }
   }
 
     function renderDB() {
+    const backBtn = document.querySelector("#s-db .back-menu");
+    if (backBtn) {
+      backBtn.textContent = isCampDB ? "← Campaign" : "← Menu";
+      backBtn.onclick = isCampDB ? () => { isCampDB = false; renderCampaign(); show("s-campaign"); } : returnToMainMenu;
+    }
     const slots = $("db-slots"); slots.innerHTML = "";
-    allDecks().forEach((d, idx) => {
+    const slotList = getDBDecks();
+    slotList.forEach((d, idx) => {
       const b = document.createElement("button"); b.type = "button"; b.style.textAlign = "left";
-      b.style.borderColor = dbSlot === idx ? "var(--gold)" : "var(--line)";
-      b.textContent = d.name + " (" + d.cards.length + "/" + deckExtra(d).length + "B)";
+      const isAct = isCampDB && idx === CAMP.activeDeckIdx;
+      b.style.borderColor = dbSlot === idx ? "var(--gold)" : (isAct ? "#5ef29d" : "var(--line)");
+      b.textContent = (isAct ? "★ " : "") + d.name + " (" + d.cards.length + "/" + deckExtra(d).length + "B)";
       b.onclick = () => { dbSlot = idx; renderDB(); }; slots.appendChild(b);
     });
-    const d = allDecks()[dbSlot], ex = deckExtra(d);
-    $("db-name").value = d.name; $("db-name").disabled = !!d.starter;
+    if (isCampDB) {
+      const setActBtn = document.createElement("button");
+      setActBtn.type = "button";
+      setActBtn.className = "small ok";
+      setActBtn.style.marginTop = "6px";
+      const curD = getDBActiveDeck();
+      const canSet = curD && curD.cards.length >= 40 && curD.cards.length <= 60;
+      setActBtn.disabled = !canSet || dbSlot === CAMP.activeDeckIdx;
+      setActBtn.textContent = dbSlot === CAMP.activeDeckIdx ? "★ Active Campaign Deck" : "Set as Active Deck";
+      setActBtn.onclick = () => { CAMP.activeDeckIdx = dbSlot; CAMP.deck = curD.cards.slice(); saveCamp(); renderDB(); };
+      slots.appendChild(setActBtn);
+    }
+    const d = getDBActiveDeck(), ex = deckExtra(d);
+    $("db-name").value = d.name; $("db-name").disabled = isDBDeckLocked();
     $("db-count").textContent = d.cards.length; $("db-extra-count").textContent = ex.length;
     $("db-valid").textContent = (d.cards.length >= 40 && d.cards.length <= 60) ? "Main Deck Valid ✓" : "Need 40–60 Main";
 
@@ -2427,7 +2597,9 @@
     document.querySelectorAll("[data-ef]").forEach(b => b.classList.toggle("active-f", b.dataset.ef === dbEffectFilter));
 
     const q = dbSearch.toLowerCase().trim();
+    const campOwnedSet = isCampDB ? new Set(CAMP.trunk) : null;
     let filtered = CARDS.filter(c => {
+      if (campOwnedSet && !campOwnedSet.has(c.id)) return false;
       if (dbFilter !== "all" && c.type !== dbFilter) return false;
       if ((dbFilter === "all" || dbFilter === "monster") && c.type === "monster") {
         if (dbEffectFilter === "effect" && !c.isEffect) return false;
@@ -2490,22 +2662,44 @@
   document.querySelectorAll("[data-ef]").forEach(b => b.onclick = () => { dbEffectFilter = b.dataset.ef; renderDB(); });
   document.querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { dbSubtypeFilter = b.dataset.sf; renderDB(); });
   $("v-add").onclick = () => {
-    if (dbSlot < STARTERS.length) return;
-    const d = customDecks[dbSlot - STARTERS.length], c = byId(viewId); if (!c) return;
-    if (c.type === "bind") { if (!Array.isArray(d.extra)) d.extra = []; if (d.extra.length < MAX_EXTRA_BINDS) { d.extra.push(viewId); renderDB(); } }
-    else { const maxCopies = getCardLimit(c); if (d.cards.length < 60 && d.cards.filter(x => x === viewId).length < maxCopies) { d.cards.push(viewId); renderDB(); } }
+    if (isDBDeckLocked()) return;
+    const d = getDBActiveDeck(), c = byId(viewId); if (!c) return;
+    const owned = isCampDB ? CAMP.trunk.filter(x => x === viewId).length : 99;
+    if (c.type === "bind") {
+      if (!Array.isArray(d.extra)) d.extra = [];
+      if (d.extra.length < MAX_EXTRA_BINDS && (!isCampDB || d.extra.filter(x => x === viewId).length < owned)) {
+        d.extra.push(viewId); if (isCampDB) saveCamp(); renderDB();
+      }
+    } else {
+      const maxCopies = Math.min(getCardLimit(c), isCampDB ? owned : 99);
+      if (d.cards.length < 60 && d.cards.filter(x => x === viewId).length < maxCopies) {
+        d.cards.push(viewId); if (isCampDB) saveCamp(); renderDB();
+      }
+    }
   };
   $("v-rem").onclick = () => {
-    if (dbSlot < STARTERS.length) return;
-    const d = customDecks[dbSlot - STARTERS.length], c = byId(viewId); if (!c) return;
-    if (c.type === "bind" && Array.isArray(d.extra)) { const i = d.extra.indexOf(viewId); if (i !== -1) { d.extra.splice(i, 1); renderDB(); } }
-    else { const i = d.cards.indexOf(viewId); if (i !== -1) { d.cards.splice(i, 1); renderDB(); } }
+    if (isDBDeckLocked()) return;
+    const d = getDBActiveDeck(), c = byId(viewId); if (!c) return;
+    if (c.type === "bind" && Array.isArray(d.extra)) {
+      const i = d.extra.indexOf(viewId); if (i !== -1) { d.extra.splice(i, 1); if (isCampDB) saveCamp(); renderDB(); }
+    } else {
+      const i = d.cards.indexOf(viewId); if (i !== -1) { d.cards.splice(i, 1); if (isCampDB) saveCamp(); renderDB(); }
+    }
   };
   $("btn-save-deck").onclick = () => {
-    if (dbSlot < STARTERS.length) return modal("Starter Deck", "Starter decks are locked. Select a Custom Deck slot.");
-    const d = customDecks[dbSlot - STARTERS.length]; d.name = $("db-name").value.trim() || ("Custom Deck " + (dbSlot - STARTERS.length + 1));
+    if (isDBDeckLocked()) return modal("Starter Deck", "Starter decks are locked. Select a Custom Deck slot.");
+    const d = getDBActiveDeck();
+    if (isCampDB) {
+      d.name = $("db-name").value.trim() || ("Campaign Deck " + (dbSlot + 1));
+      d.extra = deckExtra(d);
+      if (dbSlot === CAMP.activeDeckIdx && d.cards.length >= 40 && d.cards.length <= 60) CAMP.deck = d.cards.slice();
+      saveCamp(); renderDB();
+      return modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
+    }
+    d.name = $("db-name").value.trim() || ("Custom Deck " + (dbSlot - STARTERS.length + 1));
     d.extra = deckExtra(d);
-    localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks)); renderDB(); modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
+    localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks)); renderDB();
+    modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
   };
 
   // ---------------- LOBBY + REJOIN + LIFECYCLE ----------------
@@ -2554,10 +2748,30 @@
     const mirroredLog = (snap.log || []).map(e => Object.assign({}, e, { side: e.side === "p1" ? "p2" : "p1", tag: e.side === "p1" ? "OPP" : "YOU" }));
     return { turn: snap.turn, active: snap.active === "p1" ? "p2" : "p1", phase: snap.phase, summonUsed: snap.summonUsed, over: snap.over, lastLog: snap.lastLog, log: mirroredLog, p1: snap.p2, p2: snap.p1 };
   }
+  let turnRetryTimer = null, turnRetryCount = 0;
+  function clearTurnRetry() { if (turnRetryTimer) { clearTimeout(turnRetryTimer); turnRetryTimer = null; } turnRetryCount = 0; }
+  function publishStateNow(extraBanner, animList) {
+    if (!isSolo && !matchClosed && mqttClient && mqttClient.connected && matchTopic && G) {
+      mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg: { type: "state", matchId: activeMatchId, G: mirror(G), banner: extraBanner || null, anims: animList || [] } }), { qos: 1 });
+    }
+  }
   function sync(extraBanner, animList) {
     saveLastState();
-    if (!isSolo && !matchClosed && mqttClient && mqttClient.connected && matchTopic) {
-      mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg: { type: "state", matchId: activeMatchId, G: mirror(G), banner: extraBanner || null, anims: animList || [] } }), { qos: 1 });
+    publishStateNow(extraBanner, animList);
+    clearTurnRetry();
+    if (!isSolo && !matchClosed && G && G.active === "p2") {
+      const scheduleRetry = () => {
+        turnRetryTimer = setTimeout(() => {
+          if (isSolo || matchClosed || !G || G.active !== "p2" || turnRetryCount >= 3) return;
+          turnRetryCount++;
+          if (mqttClient && !mqttClient.connected && typeof mqttClient.reconnect === "function") {
+            try { mqttClient.reconnect(); } catch (_) {}
+          }
+          publishStateNow(null, []);
+          scheduleRetry();
+        }, 1600);
+      };
+      scheduleRetry();
     }
   }
   function renderLobbyPlayers() {
@@ -2607,6 +2821,12 @@
       G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0;
       if (!isSolo) sync(null, animList || []);
       matchClosed = true; markMatchClosed(activeMatchId); renderDuel();
+      if (isSolo && isCampaign) {
+        const campMsg = handleCampaignResult(iWon);
+        const afterFn = () => { isCampaign = false; activeRival = null; renderCampaign(); show("s-campaign"); };
+        modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), campMsg || "Match ended.", null, true, afterFn);
+        return true;
+      }
       modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), draw ? "Both players hit 0 LP." : (iWon ? "You reduced your opponent to 0 LP!" : "Your LP hit 0."), null, true, returnToMainMenu);
       setTimeout(returnToMainMenu, 1500);
       return true;
@@ -2656,9 +2876,13 @@
       waitingForTrap = false; closeModal();
       if (msg.eventType === "summon") finalizeSummonTrap(msg.monIdx ?? 0, msg.trapIdx ?? -1); else finalizeAttack(msg.atkIdx ?? 0, msg.defIdx ?? -1, msg.trapIdx ?? -1);
     } else if (msg.type === "state" && msg.G) {
-      G = msg.G; ensureGY("p1"); ensureGY("p2"); if (!Array.isArray(G.log)) G.log = []; selHand = selField = selFieldST = selAtk = null; if (!modalEl.classList.contains("open")) waitingForTrap = false;
+      clearTurnRetry();
+      G = msg.G; ensureGY("p1"); ensureGY("p2"); if (!Array.isArray(G.log)) G.log = []; selHand = selField = selFieldST = selAtk = null; if (G.active === "p1" || !modalEl.classList.contains("open")) { waitingForTrap = false; pendingFlipPause = false; }
       if (Array.isArray(msg.anims)) { if (msg.anims.some(a => a.kind === "atk")) showClashBeam("atk"); else if (msg.anims.some(a => a.kind === "fx")) showClashBeam("fx"); msg.anims.forEach(a => triggerAnim(a.kind, a.uid)); }
-      if (msg.banner && msg.banner.title) showPhaseBanner(msg.banner.title, msg.banner.sub);
+      if (msg.banner && msg.banner.title) {
+        const _bk = (G ? G.turn : 0) + "|" + (G ? G.phase : "") + "|" + msg.banner.title + "|" + (msg.banner.sub || "");
+        if (window._lastBannerKey !== _bk) { window._lastBannerKey = _bk; showPhaseBanner(msg.banner.title, msg.banner.sub); }
+      }
       $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
       if (G.over || G.p1.lp <= 0 || G.p2.lp <= 0) {
         G.over = true; matchClosed = true; markMatchClosed(activeMatchId);
@@ -2671,7 +2895,11 @@
     disconnectAll(); myName = $("p-name").value.trim() || "Duelist"; $("btn-connect-s1").classList.add("active-srv");
     $("srv-pill").textContent = "CONNECTING..."; $("lobby-status").textContent = "Connecting to " + SERVER_1.name + "...";
     if (typeof mqtt === "undefined") { $("srv-pill").textContent = "ERROR"; return; }
-    mqttClient = mqtt.connect(SERVER_1.url, { clientId: myClientId + "_" + Math.floor(Math.random() * 9999), clean: true, connectTimeout: 6000, reconnectPeriod: 0 });
+    mqttClient = mqtt.connect(SERVER_1.url, { clientId: myClientId + "_" + Math.floor(Math.random() * 9999), clean: true, connectTimeout: 6000, reconnectPeriod: 2000 });
+    mqttClient.on("reconnect", () => {
+      if (lobbyTopic) try { mqttClient.subscribe(lobbyTopic); } catch (_) {}
+      if (matchTopic) try { mqttClient.subscribe(matchTopic); } catch (_) {}
+    });
     mqttClient.on("connect", () => {
       mqttClient.subscribe(lobbyTopic, err => {
         if (err) { $("srv-pill").textContent = "ERROR"; return; }
@@ -2738,8 +2966,8 @@
   $("btn-go-first").onclick = () => launchMatch(true);
   $("btn-go-second").onclick = () => launchMatch(false);
 
-  if ($("go-account")) $("go-account").onclick = () => { if ($("acct-modal")) $("acct-modal").classList.add("open"); };
-  if ($("acct-close")) $("acct-close").onclick = () => { if ($("acct-modal")) $("acct-modal").classList.remove("open"); };
+  $("go-account").onclick = () => $("acct-modal").classList.add("open");
+  $("acct-close").onclick = () => $("acct-modal").classList.remove("open");
   // ---------------- DUEL ENGINE ----------------
   function shuffleDeck(ids) {
     const a = ids.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -2760,11 +2988,14 @@
       turn: 1, active: myTurnFirst ? "p1" : "p2", phase: "Main 1", summonUsed: false, over: false,
       lastLog: myTurnFirst ? "Duel started! It's your turn." : ("Duel started! Waiting for " + oppName + "."),
       log: [{ turn: 1, side: myTurnFirst ? "p1" : "p2", tag: myTurnFirst ? "YOU" : "OPP", text: (myTurnFirst ? (isHost ? hName : gName) : (isHost ? gName : hName)) + " goes first!" }],
-      p1: { name: isHost ? hName : gName, lp: 8000, deck: (isHost ? hCards : gCards), hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false, posChangeTurn: 0 },
-      p2: { name: isHost ? gName : hName, lp: 8000, deck: (isHost ? gCards : hCards), hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false, posChangeTurn: 0 }
+      p1: { name: isHost ? hName : gName, lp: 8000, deck: (isHost ? hCards : gCards), hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], banished: [], bindsUsed: 0, dawnflaskUsed: false, posChangeTurn: 0 },
+      p2: { name: isHost ? gName : hName, lp: 8000, deck: (isHost ? gCards : hCards), hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], banished: [], bindsUsed: 0, dawnflaskUsed: false, posChangeTurn: 0 }
     };
     prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; pendingFlipPause = false;
-    saveLastState(); $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
+    saveLastState(); $("duel-room-pill").textContent = "VS " + oppName;
+    const openDuelScreen = () => { show("s-duel"); renderDuel(); };
+    if (!isSolo) playCampaignStartTransition(openDuelScreen);
+    else openDuelScreen();
     showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN • MAIN PHASE 1"), () => { if (isSolo && G && !G.over && G.active === "p2") scheduleAITurn(); });
   }
   function sendToGY(side, card) { if (card) ensureGY(side).push(Object.assign({}, card)); }
@@ -2971,7 +3202,7 @@
       showFXCallout("FLIP: Starlit Familiar");
       const matches = G[side].deck.map((c, i) => {
         if (!c) return null;
-        const isBind = c.type === "bind" || c.eff === "bind";
+        const isBind = c.type === "bind" || c.eff === "bind" || c.id === "s62";
         const isSpellcaster1700 = c.type === "monster" && String(c.cardClass || "").includes("Spellcaster") && Number(c.atk) === 1700;
         return (isBind || isSpellcaster1700) ? { c, i } : null;
       }).filter(Boolean);
@@ -3004,17 +3235,36 @@
         addLog("Aetherbrew Sovereign FLIP: opponent's hand is empty.", actor, side);
         if (onDone) onDone(false); return false;
       }
-      pendingFlipPause = true;
-      const wrap = document.createElement("div"); wrap.className = "gy-list";
-      G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Discard", "primary", () => {
-        closeModal(); pendingFlipPause = false;
-        const discarded = G[opp].hand.splice(hi, 1)[0];
-        sendToGY(opp, discarded);
-        addLog("Aetherbrew Sovereign forced " + G[opp].name + " to discard " + discarded.name + "!", actor, side);
-        sync(null, [{ kind: "fx", uid: card.uid }]); renderDuel(); if (onDone) onDone(true);
-      }, true)));
-      modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and choose 1 card to discard:", wrap, false);
-      return true;
+      if (side === "p1") {
+        // Local player controls Aetherbrew Sovereign: they look at opponent's hand and choose
+        pendingFlipPause = true;
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Discard", "primary", () => {
+          closeModal(); pendingFlipPause = false;
+          const discarded = G[opp].hand.splice(hi, 1)[0];
+          sendToGY(opp, discarded);
+          addLog("Aetherbrew Sovereign forced " + G[opp].name + " to discard " + discarded.name + "!", actor, side);
+          sync(null, [{ kind: "fx", uid: card.uid }]); renderDuel(); if (onDone) onDone(true);
+        }, true)));
+        modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and choose 1 card to discard:", wrap, false);
+        return true;
+      } else {
+        // Opponent controls Aetherbrew Sovereign: in solo CPU picks a card; in 2P wait for opponent's sync
+        if (isSolo) {
+          const dropIdx = Math.floor(Math.random() * G[opp].hand.length);
+          const discarded = G[opp].hand.splice(dropIdx, 1)[0];
+          sendToGY(opp, discarded);
+          addLog("Aetherbrew Sovereign looked at your hand and discarded " + discarded.name + "!", actor, side);
+          if (onDone) onDone(false);
+          return false;
+        } else {
+          // Online 2P: the controller (side === "p2") makes the choice on their own client via flip_summon or attack sync
+          // Do not open the picker modal on the attacked player's screen!
+          addLog("Aetherbrew Sovereign triggered — " + actor + " is looking at your hand...", actor, side);
+          if (onDone) onDone(false);
+          return false;
+        }
+      }
     }
     if (card.id === "x12") {
       const targets = [];
@@ -3295,6 +3545,7 @@
     if (card.id === "cb34") return modal("Special Summon Only", "Special Summon by banishing 3 LIGHT Fables from GY.");
     if (card.id === "x11") return modal("Cocoon Only", "Armored Caterpillar can only be summoned by Moth Cocoon.");
     if (card.id === "t54") return modal("Special Summon Only", "Special Summon by banishing 2 EARTH Fables + 1 WIND Fable from GY.");
+    if (["covenant_m1","covenant_m6","covenant_m11","covenant_m16"].includes(card.id)) return modal("Covenant Fable", "Cannot be Normal Summoned/Set. Must be Special Summoned by its Offering Spell.");
     (tribSlots || []).forEach(s => { const dead = G.p1.mon[s]; if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); } G.p1.mon[s] = null; });
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "All 5 Fable Zones are full.");
     G.p1.hand.splice(handIdx, 1); selHand = null;
@@ -3308,6 +3559,28 @@
       G.p1.hand.push(dr);
       triggerAnim("draw", dr.uid);
       addLog("Eclipse Arcanist drew 1 card on summon!", G.p1.name, "p1");
+    }
+    if (!faceDown && card.id === "cb32") {
+      const matches = G.p1.deck.map((c, i) => {
+        if (!c) return null;
+        const isBind = c.type === "bind" || c.eff === "bind" || c.id === "s62";
+        const isSpellcaster1700 = c.type === "monster" && String(c.cardClass || "").includes("Spellcaster") && Number(c.atk) === 1700;
+        return (isBind || isSpellcaster1700) ? { c, i } : null;
+      }).filter(Boolean);
+      if (!matches.length) {
+        addLog("Starlit Familiar: no Bind card or 1700 ATK Spellcaster in Deck.", G.p1.name, "p1");
+      } else {
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        matches.forEach(m => wrap.appendChild(makePickRow(m.c.name, m.c, null, "To Hand", "ok", () => {
+          closeModal();
+          const picked = G.p1.deck.splice(m.i, 1)[0];
+          G.p1.hand.push(picked);
+          triggerAnim("draw", picked.uid);
+          addLog("Starlit Familiar added " + picked.name + " from Deck to hand!", G.p1.name, "p1");
+          sync(null, [{ kind: "draw", uid: picked.uid }]); renderDuel();
+        }, true)));
+        modal("Starlit Familiar", "Add 1 Bind card or 1 Spellcaster Fable (1700 ATK) from Deck to hand:", wrap, true);
+      }
     }
     if (!faceDown && card.id === "s13") {
       const dIdx = G.p1.deck.findIndex(c => c && (c.type === "monster" || c.type === "bind") && String(c.cardClass || "").includes("Dinosaur"));
@@ -3447,7 +3720,125 @@
     targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.c, null, "Anchor", "ok", () => { closeModal(); card.faceDown = false; const rev = ensureGY(t.side).splice(t.i, 1)[0]; rev.faceDown = false; rev.pos = "atk"; rev.attacked = true; rev.tempAtk = 0; rev.equippedUid = null; card.equippedUid = rev.uid; selFieldST = null; G.p1.mon[slot] = rev; addLog("activated Graveyard Anchor for " + rev.name + ".", G.p1.name, "p1"); triggerAnim("lay", rev.uid); triggerAnim("flip", card.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: rev.uid }, { kind: "flip", uid: card.uid }]); renderDuel(); }, true)));
     modal("Graveyard Anchor", "Pick 1 Fable:", wrap, true);
   }
+
+  function ensureBanished(side) { if (!G || !G[side]) return []; if (!Array.isArray(G[side].banished)) G[side].banished = []; return G[side].banished; }
+  function sendToBanished(side, card) { if (card) ensureBanished(side).push(Object.assign({}, card)); }
+  function getBanishLevelValue(card, attrForBoost) {
+    if (!card) return 0;
+    let lv = Number(card.lv || 0);
+    if (card.id === "covenant_m4" && attrForBoost && card.attr === attrForBoost) lv += 1;
+    if (card.id === "covenant_m9" && attrForBoost && card.attr === attrForBoost) lv += 1;
+    if (card.id === "covenant_m14" && attrForBoost && card.attr === attrForBoost) lv += 1;
+    if (card.id === "covenant_m19" && attrForBoost && card.attr === attrForBoost) lv += 1;
+    return lv;
+  }
+  function triggerBanishBonus(side, card) {
+    if (!card || !G || !G[side]) return;
+    const opp = side === "p1" ? "p2" : "p1";
+    if (card.id === "covenant_m3") {
+      const idx = G[side].deck.findIndex(c => c && c.id === "covenant_s1");
+      if (idx !== -1) {
+        const pulled = G[side].deck.splice(idx, 1)[0];
+        G[side].hand.push(pulled);
+        addLog("Ember-Ink Scribe added Cinder Offering from Deck to hand!", G[side].name, side);
+      }
+    } else if (card.id === "covenant_m8") {
+      const stIdx = G[opp].st.findIndex(s => s && s.faceDown);
+      if (stIdx !== -1) {
+        const bounced = G[opp].st[stIdx];
+        bounced.faceDown = false;
+        G[opp].hand.push(bounced);
+        G[opp].st[stIdx] = null;
+        addLog("Current-Weaver Diver bounced opponent's face-down S/T to hand!", G[side].name, side);
+      }
+    } else if (card.id === "covenant_m13") {
+      G[side].lp += 500;
+      addLog("Bastion Page gained +500 LP!", G[side].name, side);
+    } else if (card.id === "covenant_m18") {
+      if (G[opp].deck.length) {
+        const milled = G[opp].deck.pop();
+        sendToGY(opp, milled);
+        addLog("Ledger-Ghoul Clerk milled " + milled.name + " from opponent's Deck!", G[side].name, side);
+      }
+    }
+  }
+  function openCovenantOffering(spellCard, fromHand, idx, spec) {
+    const mons = G.p1.mon.map((m, mi) => (m && !m.faceDown) ? { m, mi } : null).filter(Boolean);
+    const validPairs = [];
+    for (let a = 0; a < mons.length; a++) {
+      const lvA = getBanishLevelValue(mons[a].m, spec.attr);
+      if (lvA >= spec.reqLv) validPairs.push([mons[a]]);
+      for (let b = a + 1; b < mons.length; b++) {
+        const lvB = getBanishLevelValue(mons[b].m, spec.attr);
+        if (lvA + lvB >= spec.reqLv) validPairs.push([mons[a], mons[b]]);
+      }
+    }
+    if (!validPairs.length) {
+      return modal("Offering Requirement Not Met", "Banish 1–2 face-up Fables from your field with combined Level " + spec.reqLv + "+.");
+    }
+    const bossInHandIdx = G.p1.hand.findIndex(c => c && c.id === spec.bossId);
+    const bossInGYIdx = spec.allowGY ? ensureGY("p1").findIndex(c => c && c.id === spec.bossId) : -1;
+    if (bossInHandIdx === -1 && bossInGYIdx === -1) {
+      return modal("Missing Boss", spec.bossName + " is not in your hand" + (spec.allowGY ? " or GY." : "."));
+    }
+    const slot = G.p1.mon.findIndex(x => !x);
+    if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
+    const wrap = document.createElement("div"); wrap.className = "gy-list";
+    validPairs.forEach(pair => {
+      const names = pair.map(x => x.m.name + " (Lv" + x.m.lv + ")").join(" + ");
+      wrap.appendChild(makePickRow(names, pair[0].m, "p1", "Offer & Summon", "ok", () => {
+        closeModal();
+        placeOrActivateSpell(spellCard, fromHand, idx, null);
+        const usedAttrs = pair.map(x => x.m.attr);
+        pair.forEach(x => {
+          cleanupEquips("p1", x.m.uid);
+          sendToBanished("p1", x.m);
+          G.p1.mon[x.mi] = null;
+          triggerBanishBonus("p1", x.m);
+        });
+        let boss = null;
+        if (bossInHandIdx !== -1) {
+          boss = G.p1.hand.splice(bossInHandIdx, 1)[0];
+        } else if (spec.allowGY && spec.requireAttrMatch ? usedAttrs.includes(spec.attr) : spec.allowGY) {
+          const gIdx = ensureGY("p1").findIndex(c => c && c.id === spec.bossId);
+          if (gIdx !== -1) boss = ensureGY("p1").splice(gIdx, 1)[0];
+        }
+        if (!boss) boss = Object.assign({}, byId(spec.bossId), { uid: Math.random().toString(36).slice(2, 9) });
+        boss.faceDown = false; boss.pos = "atk"; boss.attacked = false; boss.attacksUsed = 0;
+        boss.summonedTurn = G.turn; boss.switchedTurn = G.turn; boss.tempAtk = 0;
+        G.p1.mon[slot] = boss;
+        addLog("used " + spellCard.name + " to banish " + names + " and Special Summon " + boss.name + "!", G.p1.name, "p1");
+        triggerAnim("lay", boss.uid); triggerAnim("fx", boss.uid); showClashBeam("fx");
+        showFXCallout("Covenant Summon: " + boss.name);
+        sync({ title: "COVENANT SUMMON", sub: boss.name.toUpperCase() }, [{ kind: "lay", uid: boss.uid }, { kind: "fx", uid: boss.uid }]);
+        renderDuel();
+      }, true));
+    });
+    modal(spellCard.name, "Choose 1–2 Fables to banish (combined Level " + spec.reqLv + "+):", wrap, true);
+  }
+
   function activateSpellCard(card, fromHand, idx) {
+    if (card.id === "covenant_s1") return openCovenantOffering(card, fromHand, idx, { reqLv: 7, attr: "FIRE", bossId: "covenant_m1", bossName: "Pyre-Crowned Archon", allowGY: true, requireAttrMatch: true });
+    if (card.id === "covenant_s2") return openCovenantOffering(card, fromHand, idx, { reqLv: 7, attr: "WATER", bossId: "covenant_m6", bossName: "Leviathan of the Vow", allowGY: false });
+    if (card.id === "covenant_s3") return openCovenantOffering(card, fromHand, idx, { reqLv: 8, attr: "EARTH", bossId: "covenant_m11", bossName: "Keep-Shatter Sovereign", allowGY: false });
+    if (card.id === "covenant_s4") return openCovenantOffering(card, fromHand, idx, { reqLv: 8, attr: "DARK", bossId: "covenant_m16", bossName: "Vesper-Bound Regent", allowGY: true, requireAttrMatch: false });
+
+    if (card.eff === "search_bind") {
+      const matches = G.p1.deck.map((c, i) => (c && (c.type === "bind" || c.id === "s62" || c.eff === "bind")) ? { c, i } : null).filter(Boolean);
+      if (!matches.length) return modal("No Bind Card", "No Bind card or Bind Spell left in your Deck.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      matches.forEach(m => wrap.appendChild(makePickRow(m.c.name, m.c, null, "To Hand", "ok", () => {
+        closeModal();
+        placeOrActivateSpell(card, fromHand, idx, null);
+        const picked = G.p1.deck.splice(m.i, 1)[0];
+        G.p1.hand.push(picked);
+        triggerAnim("draw", picked.uid);
+        addLog("activated Bind Fetch and added " + picked.name + " from Deck to hand!", G.p1.name, "p1");
+        sync(null, [{ kind: "draw", uid: picked.uid }]); renderDuel();
+      }, true)));
+      modal("Bind Fetch", "Choose 1 Bind card from your Deck to add to your hand:", wrap, true);
+      return;
+    }
     if (card.eff === "greedy_draw") return runGreedySatchel(card, fromHand, idx);
     if (card.eff === "bribe_draw2") {
       if (G.p1.lp <= 300) return modal("Not Enough LP", "You need more than 300 LP to pay the cost for Bribe.");
@@ -3554,22 +3945,43 @@
       modal("Equip Spell", "Choose target:", wrap, true); return;
     }
     if (card.eff === "spell_lens") {
-      const targets = G.p2.st.map((s, i) => (s && s.faceDown) ? { s, i } : null).filter(Boolean);
-      if (!targets.length) return modal("No Valid Target", "No face-down opponent Spell/Trap to inspect.");
+      const oppTargets = G.p2.st.map((s, i) => (s && s.faceDown) ? { side: "p2", s, i, label: "Opp Set S/T (Slot " + (i + 1) + ")" } : null).filter(Boolean);
+      const myTargets = G.p1.st.map((s, i) => (s && s.faceDown && !(fromHand === false && i === idx)) ? { side: "p1", s, i, label: "Your Set S/T (Slot " + (i + 1) + ")" } : null).filter(Boolean);
+      const targets = oppTargets.concat(myTargets);
+      const activeSpells = [];
+      ["p2", "p1"].forEach(side => G[side].st.forEach((s, i) => {
+        if (s && !s.faceDown && s.type === "spell" && !(fromHand === false && side === "p1" && i === idx)) {
+          activeSpells.push({ side, s, i, label: (side === "p1" ? "Your " : "Opp ") + s.name + " (Slot " + (i + 1) + ")" });
+        }
+      }));
+      if (!targets.length && !activeSpells.length) return modal("No Valid Target", "No face-down or face-up Spell/Trap cards to target.");
       const wrap = document.createElement("div"); wrap.className = "gy-list";
-      targets.forEach(({ s, i }) => wrap.appendChild(makePickRow("Set S/T (Slot " + (i + 1) + ")", null, null, "Flip Check", "ok", () => {
+      activeSpells.forEach(t => wrap.appendChild(makePickRow("Counter: " + t.label, t.s, null, "Counter", "primary", () => {
         closeModal();
         placeOrActivateSpell(card, fromHand, idx, null);
-        if (s.type === "trap") {
-          s.faceDown = true;
-          addLog("Spell-Breaker Lens revealed a Trap in Slot " + (i + 1) + " and flipped it back face-down.", G.p1.name, "p1");
+        sendToGY(t.side, t.s); G[t.side].st[t.i] = null;
+        addLog("Spell-Breaker Lens countered & destroyed " + t.s.name + "!", G.p1.name, "p1");
+        triggerAnim("hit", t.s.uid); showClashBeam("fx"); sync(); renderDuel();
+      }, true)));
+      targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.side === "p1" ? t.s : null, null, "Flip Check", "ok", () => {
+        closeModal();
+        placeOrActivateSpell(card, fromHand, idx, null);
+        if (t.s.type === "trap") {
+          t.s.faceDown = true;
+          addLog("Spell-Breaker Lens revealed a Trap in " + t.label + " and flipped it back face-down.", G.p1.name, "p1");
+          showClashBeam("fx"); sync(); renderDuel();
+        } else if (t.s.type === "spell") {
+          sendToGY(t.side, t.s); G[t.side].st[t.i] = null;
+          addLog("Spell-Breaker Lens countered & destroyed " + t.s.name + "!", G.p1.name, "p1");
+          triggerAnim("hit", t.s.uid); showClashBeam("fx"); sync(); renderDuel();
         } else {
-          sendToGY("p2", s); G.p2.st[i] = null;
-          addLog("Spell-Breaker Lens countered & destroyed opponent's Spell in Slot " + (i + 1) + "!", G.p1.name, "p1");
+          // Face-down monster in S/T (edge case)
+          t.s.faceDown = true;
+          addLog("Spell-Breaker Lens checked " + t.label + " and left it face-down.", G.p1.name, "p1");
+          showClashBeam("fx"); sync(); renderDuel();
         }
-        showClashBeam("fx"); sync(); renderDuel();
-      }, false)));
-      modal("Spell-Breaker Lens", "Choose 1 face-down opponent Spell/Trap:", wrap, true); return;
+      }, t.side === "p1")));
+      modal("Spell-Breaker Lens", "Choose a Spell to counter or a face-down S/T to flip check:", wrap, true); return;
     }
     if (card.eff === "peek_set") {
       const targets = G.p2.st.map((s, i) => (s && s.faceDown) ? { s, i } : null).filter(Boolean);
@@ -3767,6 +4179,47 @@
         modal("Dawnflask Alchemist", "Waiting for " + oppName + " to choose 1 card from their hand or the top of their deck to discard...", null, false, null, true);
         renderDuel();
       }
+    } else if (card.id === "cb27") {
+      const wrap = document.createElement("div");
+      wrap.className = "row";
+      wrap.style.justifyContent = "center";
+      const doFlip = call => {
+        closeModal();
+        card.effectUsedTurn = G.turn;
+        const flip = Math.random() < 0.5 ? "Heads" : "Tails";
+        const roll = Math.floor(Math.random() * 6) + 1;
+        const dmg = roll * 500;
+        const right = call === flip;
+        const anims = [{ kind: "fx", uid: card.uid }];
+        triggerAnim("fx", card.uid);
+        showClashBeam("fx");
+        if (right) {
+          G.p2.mon.forEach((m, mi) => {
+            if (m) {
+              cleanupEquips("p2", m.uid);
+              sendToGY("p2", m);
+              G.p2.mon[mi] = null;
+              triggerAnim("hit", m.uid);
+              anims.push({ kind: "hit", uid: m.uid });
+            }
+          });
+          G.p2.lp = Math.max(0, G.p2.lp - dmg);
+          showFXCallout("Chronosage Seer: RIGHT! -" + dmg + " LP");
+          addLog("Chronosage Seer flipped " + flip + " (called " + call + ") — RIGHT! Destroyed opp Fables & opp rolled " + roll + " (-" + dmg + " LP to opp).", G.p1.name, "p1");
+        } else {
+          G.p1.lp = Math.max(0, G.p1.lp - dmg);
+          showFXCallout("Chronosage Seer: WRONG! -" + dmg + " LP");
+          addLog("Chronosage Seer flipped " + flip + " (called " + call + ") — WRONG! You rolled " + roll + " (-" + dmg + " LP to you).", G.p1.name, "p1");
+        }
+        if (checkMatchOver(anims)) return;
+        sync(null, anims);
+        renderDuel();
+        modal("Chronosage Seer — " + (right ? "Right!" : "Wrong!"), "Coin: " + flip + " (called " + call + ")\nd6 Roll: " + roll + " → " + dmg + " LP damage" + (right ? " to opponent + all opponent Fables destroyed!" : " to you!"), null, true);
+      };
+      const bH = document.createElement("button"); bH.type = "button"; bH.className = "ok"; bH.textContent = "Call Heads"; bH.onclick = () => doFlip("Heads");
+      const bT = document.createElement("button"); bT.type = "button"; bT.className = "primary"; bT.textContent = "Call Tails"; bT.onclick = () => doFlip("Tails");
+      wrap.append(bH, bT);
+      modal("Chronosage Seer", "Call Heads or Tails:", wrap, true);
     } else if (card.id === "m142") {
       if ((card.faceUpTurns || 0) < 4) return modal("Not Ready", "Chrysalis Veil must stay face-up for 4 turns first.");
       const findMorpho = arr => arr.findIndex(x => x && x.id === "m141");
@@ -3976,7 +4429,7 @@
         }
       }
       modal("Trap Activated!", G.lastLog, null, true);
-    } else if (defIdx === -1) { G.p2.lp = Math.max(0, G.p2.lp - atkVal); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p1.name, "p1"); }
+    } else if (defIdx === -1) { G.p2.lp = Math.max(0, G.p2.lp - atkVal); showFXCallout("⚔️ DIRECT ATTACK: " + atkC.name + " (-" + atkVal + " LP)"); showClashBeam("atk"); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p1.name, "p1"); }
     else {
       const defC = G.p2.mon[defIdx];
       const finishBattle = () => { if (defC) defC.faceDown = false; resolveBattlePair("p1", atkIdx, "p2", defIdx, anims); if (checkMatchOver(anims)) return; sync(null, anims); renderDuel(); };
@@ -4025,7 +4478,9 @@
   }
   function openDiscardModal() { const need = G.p1.hand.length - 6; if (need <= 0) return finishEndTurn(); const wrap = document.createElement("div"); wrap.className = "gy-list"; G.p1.hand.forEach((c, idx) => wrap.appendChild(makePickRow(c.name, c, null, "Discard", "primary", () => { sendToGY("p1", G.p1.hand.splice(idx, 1)[0]); renderDuel(); if (G.p1.hand.length > 6) openDiscardModal(); else { closeModal(); finishEndTurn(); } }, true))); modal("Hand Limit (Max 6)", "Discard " + need + " card(s):", wrap, false); }
   function chooseCPUTrap(eventType, atkVal, atkRange) { if (!G) return -1; const valid = G.p2.st.map((c, i) => { if (c) c._eventRange = atkRange || ""; return isTrapValidForEvent(c, eventType, atkVal) ? { c, i } : null; }).filter(Boolean); if (!valid.length) return -1; if (soloDiff === "easy" && Math.random() < 0.6) return -1; if (soloDiff === "medium" && Math.random() < 0.25) return -1; return valid[0].i; }
-  function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0; modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended.", null, true, returnToMainMenu); return true; } return false; }
+  function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0; const campMsg = isCampaign ? handleCampaignResult(iWon) : "";
+      const afterFn = isCampaign ? () => { isCampaign = false; activeRival = null; renderCampaign(); show("s-campaign"); } : returnToMainMenu;
+      modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), campMsg || "Match ended.", null, true, afterFn); return true; } return false; }
   function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 850); }
   function runAIMain() {
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
@@ -4033,7 +4488,38 @@
     if (!G.summonUsed && freeMon !== -1) { const lv4 = cpu.hand.map((c, i) => ({ c, i })).filter(x => x.c.type === "monster" && tribReq(x.c) <= 0); if (lv4.length) { const pick = lv4.sort((a, b) => b.c.atk - a.c.atk)[0], c = pick.c; cpu.hand.splice(pick.i, 1); c.range = inferRange(c.name, c.cardClass, c.desc, c.range); c.faceDown = false; c.pos = "atk"; c.attacked = false; c.summonedTurn = G.turn; c.switchedTurn = G.turn; cpu.mon[freeMon] = c; G.summonUsed = true; addLog("summoned " + c.name + " in ATK.", cpu.name, "p2"); triggerAnim("lay", c.uid); } }
     for (let i = cpu.hand.length - 1; i >= 0; i--) { const c = cpu.hand[i]; if (!c) continue; const s = cpu.st.findIndex(x => !x); if (c.type === "trap" && s !== -1) { cpu.hand.splice(i, 1); c.faceDown = true; cpu.st[s] = c; triggerAnim("lay", c.uid); addLog("set a Spell/Trap card.", cpu.name, "p2"); } else if (c.type === "spell" && c.eff === "bunker_lock" && s !== -1 && soloDiff !== "easy") {
         cpu.hand.splice(i, 1); c.faceDown = false; cpu.st[s] = c; addLog("activated Bunker!", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("Bunker Active");
-      } else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") { cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); if (checkSoloEnd()) { renderDuel(); return; } } }
+      } else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") {
+        const lensHandIdx = opp.hand.findIndex(x => x && x.eff === "spell_lens");
+        const lensStIdx = opp.st.findIndex(x => x && x.eff === "spell_lens");
+        if (lensHandIdx !== -1 || lensStIdx !== -1) {
+          cpu.hand.splice(i, 1);
+          const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
+          const bYes = document.createElement("button"); bYes.type = "button"; bYes.className = "ok"; bYes.textContent = "Counter with Spell-Breaker Lens";
+          bYes.onclick = () => {
+            closeModal();
+            if (lensHandIdx !== -1) sendToGY("p1", opp.hand.splice(lensHandIdx, 1)[0]);
+            else { sendToGY("p1", opp.st[lensStIdx]); opp.st[lensStIdx] = null; }
+            sendToGY("p2", c);
+            addLog("Spell-Breaker Lens countered opponent's " + c.name + "!", opp.name, "p1");
+            showClashBeam("fx"); showFXCallout("COUNTERED: " + c.name);
+            renderDuel();
+            aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
+          };
+          const bNo = document.createElement("button"); bNo.type = "button"; bNo.textContent = "Let it Resolve";
+          bNo.onclick = () => {
+            closeModal();
+            sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val);
+            addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2");
+            showClashBeam("fx"); showFXCallout("-" + c.val + " LP");
+            if (checkSoloEnd()) { renderDuel(); return; }
+            renderDuel();
+            aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
+          };
+          wrap.append(bYes, bNo);
+          modal("Counter Spell?", cpu.name + " activated " + c.name + " (-" + c.val + " LP). Use Spell-Breaker Lens?", wrap, false, null, true);
+          return;
+        }
+        cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); if (checkSoloEnd()) { renderDuel(); return; } } }
     renderDuel(); aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
   }
   function runAIBattle() { if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return; G.phase = "Battle"; addLog("entered Battle Phase.", G.p2.name, "p2"); renderDuel(); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase(), () => { if (isSolo && G && !G.over && G.active === "p2" && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 500); }); }
@@ -4053,7 +4539,18 @@
     }).filter(Boolean);
     const hasAnyOppMon = opp.mon.some(Boolean);
     if (hasAnyOppMon && !oppMons.length) { atkC.attacked = true; addLog(atkC.name + " (" + atkRange.toUpperCase() + ") has no in-range target.", cpu.name, "p2"); aiTimer = setTimeout(stepAIAttack, 700); return; }
-    const defIdx = oppMons.length ? oppMons[0].i : -1;
+    const atkStats = getLiveStats("p2", atkC);
+    const beatable = oppMons.filter(({ m }) => {
+      if (m.faceDown) return atkStats.atk >= 1200;
+      const st = getLiveStats("p1", m);
+      return atkStats.atk >= (m.pos === "def" ? st.def : st.atk);
+    }).sort((a, b) => getLiveStats("p1", b.m).atk - getLiveStats("p1", a.m).atk);
+    if (hasAnyOppMon && !beatable.length) {
+      atkC.attacked = true;
+      addLog(atkC.name + " held back (no favorable trade).", cpu.name, "p2");
+      aiTimer = setTimeout(stepAIAttack, 500); return;
+    }
+    const defIdx = beatable.length ? beatable[0].i : -1;
     const validTraps = opp.st.map((c, i) => isTrapValidForEvent(c, "attack", atkVal) ? { c, i } : null).filter(Boolean);
     if (validTraps.length) {
       const defCard = defIdx >= 0 ? opp.mon[defIdx] : null;
@@ -4113,7 +4610,7 @@
         addLog("Gravity Snare trapped " + atkC.name + "!", G.p1.name, "p1");
       }
     } afterAttack(); return; }
-    if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
+    if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("⚔️ DIRECT ATTACK: " + atkC.name + " (-" + atkVal + " LP)"); showClashBeam("atk"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { if (defC) defC.faceDown = false; resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
     if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (defC.id === "cb32") { defC.flipTriggered = false; } if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
     finishPair();
@@ -4128,6 +4625,18 @@
     $("btn-p1-gy").textContent = "My GY (" + ensureGY("p1").length + ")"; $("btn-p2-gy").textContent = "Opp GY (" + ensureGY("p2").length + ")";
     $("btn-p1-extra").textContent = "Extra Deck (" + (G.p1.bindsUsed || 0) + "/" + MAX_EXTRA_BINDS + ")";
     $("d-turn").textContent = G.turn; $("d-phase").textContent = G.phase; $("duel-status").textContent = G.lastLog || "";
+    const netPill = $("duel-net-pill"), syncBtn = $("btn-force-sync");
+    if (netPill) {
+      if (isSolo) {
+        netPill.textContent = "SOLO";
+        netPill.style.color = "#f0c05a";
+      } else {
+        const up = !!(mqttClient && mqttClient.connected);
+        netPill.textContent = up ? "● LIVE" : "● RECONNECTING";
+        netPill.style.color = up ? "#5ef29d" : "#ff6b6b";
+      }
+    }
+    if (syncBtn) syncBtn.style.display = isSolo ? "none" : "inline-block";
     $("p1-bar").classList.toggle("active-turn", mine); $("p2-bar").classList.toggle("active-turn", !mine); renderLog();
 
     const oppHandEl = $("p2-hand-visual"); oppHandEl.innerHTML = ""; const count = G.p2.hand ? G.p2.hand.length : 0;
@@ -4164,15 +4673,17 @@
         else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + stateCls + posCls + animCls + '"><div><span class="pos-tag">FACE DOWN DEF</span></div><div>' + c.name + "</div></div>";
         else if (c.type === "monster" || c.type === "bind") {
           const art = cardSprite(c.id);
-          const emblem = '<span class="mode-emblem ' + (c.pos === "def" ? "def" : "atk") + '">' + (c.pos === "def" ? "🛡️" : "⚔️") + '</span>';
+          const st = getLiveStats(side, c);
+          const atkTxt = st.atkBonus ? ('<span class="boosted">' + st.atk + "</span>") : st.atk;
+          const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
+          const rngTag = '<span class="rng-tag rng-' + defRange + '">' + defRange + '</span>';
+          const fallbackHtml = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '"><div><span class="pos-tag">' + (c.pos === "def" ? "🛡️ DEF" : "⚔️ ATK") + '</span>' + rngTag + ' <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : (c.id === "cb34" && (c.attacksUsed || 0) === 1 ? " • 1 ATK LEFT" : "")) + "</div></div>";
           if (art) {
-            z.innerHTML = '<div class="c-tile art-only c-' + c.type + stateCls + posCls + animCls + '">' + emblem + '<img class="field-art-full" src="' + art + '" alt="' + c.name + '"></div>';
+            z.innerHTML = '<div class="c-tile art-only c-' + c.type + stateCls + posCls + animCls + '"><img class="field-art-full" src="' + art + '" alt="' + c.name + '"></div>';
+            const imgEl = z.querySelector("img.field-art-full");
+            if (imgEl) imgEl.onerror = () => { z.innerHTML = fallbackHtml; };
           } else {
-            const st = getLiveStats(side, c), posLabel = formatPosLabel(c);
-            const atkTxt = st.atkBonus ? ('<span class="boosted">' + st.atk + "</span>") : st.atk;
-            const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
-            const rngTag = '<span class="rng-tag rng-' + defRange + '">' + defRange + '</span>';
-            z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '">' + emblem + '<div><span class="pos-tag">' + posLabel + '</span>' + rngTag + ' <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : (c.id === "cb34" && (c.attacksUsed || 0) === 1 ? " • 1 ATK LEFT" : "")) + "</div></div>";
+            z.innerHTML = fallbackHtml;
           }
         } else {
           const art = cardSprite(c.id);
@@ -4195,12 +4706,24 @@
               declareAttack(selAtk, -1); return;
             }
           }
-          if (side === "p1" && isMon && c) {
-            if (c.faceDown && selField === i) { viewCardPopup(c, side); return; }
-            selHand = selFieldST = null; selField = i; renderDuel(); return;
+          if (c) {
+            selHand = null;
+            if (side === "p1") {
+              if (isMon) { selField = i; selFieldST = null; }
+              else { selFieldST = i; selField = null; }
+              if (G) G._viewedOpp = null;
+            } else {
+              // Only allow inspecting opponent cards that are face-up; never reveal face-down/set cards
+              if (!c.faceDown) {
+                G._viewedOpp = { side, isMon, i, card: c };
+              } else {
+                G._viewedOpp = null;
+              }
+              selField = selFieldST = null;
+            }
+            renderDuel();
+            return;
           }
-          if (side === "p1" && !isMon && c) { selHand = selField = null; selFieldST = i; renderDuel(); return; }
-          if (c && !c.faceDown) viewCardPopup(c, side);
         };
         el.appendChild(z);
       });
@@ -4215,7 +4738,7 @@
       const div = document.createElement("div");
       div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (selHand === i ? " selected" : "") + ((lastDrawnUid && c.uid === lastDrawnUid) ? " just-drawn" : "");
       div.innerHTML = "<div><strong>" + c.name + "</strong>" + badge + "<br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass) : (c.subtype || c.type).toUpperCase()) + '</div><div style=\"margin-top:auto;\"><span class="stat-chip">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "VIEW") + "</span></div>";
-      div.onclick = () => { selField = selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(div);
+      div.onclick = () => { selField = selFieldST = null; if (G) G._viewedOpp = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(div);
     });
 
     const acts = $("my-actions"); acts.innerHTML = "";
@@ -4243,9 +4766,9 @@
           renderDuel();
         };
         acts.append(bp);
-        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "m141", "m142", "x8", "t54", "t51"].includes(c.id)) {
+        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "cb27", "m141", "m142", "x8", "t54", "t51"].includes(c.id)) {
           const be = document.createElement("button"); be.type = "button"; be.className = "ok";
-          be.textContent = c.id === "t51" ? "Summon 2 Plant Tokens" : c.id === "t54" ? "Poison Dart (1/Duel)" : c.id === "cb17" ? "Activate Effect (400 LP)" : c.id === "m142" ? ("Hatch (" + (c.faceUpTurns || 0) + "/4)") : c.id === "m141" ? "Put to Sleep" : "Activate Effect";
+          be.textContent = c.id === "t51" ? "Summon 2 Plant Tokens" : c.id === "t54" ? "Poison Dart (1/Duel)" : c.id === "cb27" ? "Coin Flip (1/Turn)" : c.id === "cb17" ? "Activate Effect (400 LP)" : c.id === "m142" ? ("Hatch (" + (c.faceUpTurns || 0) + "/4)") : c.id === "m141" ? "Put to Sleep" : "Activate Effect";
           be.disabled = c.id === "t54" ? (!!G.p1.dartweaverUsed) : c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length))
             : c.id === "m142" ? ((c.faceUpTurns || 0) < 4 || c.effectUsedTurn === G.turn)
             : (c.effectUsedTurn === G.turn);
@@ -4255,7 +4778,9 @@
     } else if (selFieldST !== null && G.p1.st[selFieldST]) {
       const c = G.p1.st[selFieldST], idx = selFieldST;
       const bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv);
-      if (mine && G.phase !== "Battle" && !locked && c.faceDown) {
+      if (c.type === "spell" && c.eff === "spell_lens" && c.faceDown && !locked) {
+        const ba = document.createElement("button"); ba.type = "button"; ba.className = "ok"; ba.textContent = "Counter / Check (Quick-Play)"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba);
+      } else if (mine && G.phase !== "Battle" && !locked && c.faceDown) {
         if (c.type === "spell") { const ba = document.createElement("button"); ba.type = "button"; ba.className = "ok"; ba.textContent = c.subtype === "Continuous" ? "Activate Continuous" : "Activate Spell"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba); }
         if (c.type === "trap" && c.eff === "gy_anchor") { const bt = document.createElement("button"); bt.type = "button"; bt.className = "ok"; bt.textContent = "Activate Anchor"; bt.onclick = () => activateTrapFromField(c, idx); acts.append(bt); }
         if (c.type === "trap" && c.eff === "vanilla_purge") {
@@ -4360,14 +4885,24 @@
         else if (c.id === "t54") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (2 EARTH + 1 WIND GY)"; bsp.disabled = !canAct || !canSpecialSummonDartweaver(); bsp.onclick = () => specialSummonDartweaver(i); acts.append(bsp); } else if (c.id === "t44") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (2 Diff Attr GY)"; bsp.disabled = !canAct || !canSpecialSummonApexLynx(); bsp.onclick = () => specialSummonApexLynx(i); acts.append(bsp); }
         else { const req = tribReq(c), b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = req ? ("Tribute " + req + " & Summon ATK") : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false); const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = req ? ("Tribute " + req + " & Set DEF") : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true); acts.append(b1, b2); }
       } else if (c.type === "spell") {
-        const qpOppBlocked = c.subtype === "Quick-Play" && !mine;
-        const b1 = document.createElement("button"); b1.type = "button"; b1.className = "ok"; b1.textContent = c.subtype === "Quick-Play" ? "Activate Quick-Play" : "Activate Spell"; b1.disabled = !canAct || qpOppBlocked; b1.onclick = () => activateSpellCard(c, true, i);
+        const isLens = c.eff === "spell_lens";
+        const qpOppBlocked = c.subtype === "Quick-Play" && !mine && !isLens;
+        const canActivateSpell = isLens ? (!locked) : (canAct && !qpOppBlocked);
+        const b1 = document.createElement("button"); b1.type = "button"; b1.className = "ok"; b1.textContent = isLens ? "Counter / Check (Quick-Play)" : (c.subtype === "Quick-Play" ? "Activate Quick-Play" : "Activate Spell"); b1.disabled = !canActivateSpell; b1.onclick = () => activateSpellCard(c, true, i);
         const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "Set Spell"; b2.disabled = !canAct; b2.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; addLog("set a Spell/Trap card.", G.p1.name, "p1"); triggerAnim("lay", c.uid); sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel(); };
         acts.append(b1, b2);
       } else {
         const b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = "Set Trap"; b1.disabled = !canAct; b1.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; addLog("set a Spell/Trap card.", G.p1.name, "p1"); triggerAnim("lay", c.uid); sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel(); };
         acts.append(b1);
       }
+    }
+    if (!acts.children.length && G._viewedOpp && G._viewedOpp.card && !G._viewedOpp.card.faceDown) {
+      const vo = G._viewedOpp;
+      const bv = document.createElement("button");
+      bv.type = "button";
+      bv.textContent = "View (" + vo.card.name + ")";
+      bv.onclick = () => viewCardPopup(vo.card, vo.side);
+      acts.append(bv);
     }
     if (mine && String(G.phase || "").toLowerCase() === "battle") {
       if (selAtk === null) {
@@ -4432,6 +4967,326 @@
     const no = document.createElement("button"); no.type = "button"; no.textContent = "Keep Playing"; no.onclick = () => closeModal();
     wrap.append(yes, no); modal("Surrender?", "End the match and surrender?", wrap, false);
   };
+  // Account & Friends is currently a Coming Soon modal (dead Firebase handlers removed to prevent runtime errors).
+
+
+  // ---------------- CAMPAIGN MODE (20 RIVALS, SHOP, RARITY, DUPES) ----------------
+  const CAMP_KEY = "fable_duel_campaign_v1";
+  let isCampaign = false, activeRival = null, campTierTab = 1;
+  const DUPE_REFUND = { common: 1, uncommon: 10, rare: 40, legendary: 60 };
+  const PACK_DEFS = [
+    { id: "basic",  name: "Basic Pack",  cost: 20, desc: "5 Cards • 85% C / 15% U", odds: { common: 0.85, uncommon: 0.15, rare: 0.00, legendary: 0.00 } },
+    { id: "medium", name: "Medium Pack", cost: 40, desc: "5 Cards • 55% C / 35% U / 9% R / 1% L", odds: { common: 0.55, uncommon: 0.35, rare: 0.09, legendary: 0.01 } },
+    { id: "high",   name: "High Pack",   cost: 60, desc: "5 Cards • 30% C / 38% U / 25% R / 7% L", odds: { common: 0.30, uncommon: 0.38, rare: 0.25, legendary: 0.07 } }
+  ];
+  const TIER_DROP_ODDS = {
+    1: { common: 0.85, uncommon: 0.15, rare: 0.00, legendary: 0.00 },
+    2: { common: 0.65, uncommon: 0.32, rare: 0.03, legendary: 0.00 },
+    3: { common: 0.45, uncommon: 0.40, rare: 0.14, legendary: 0.01 },
+    4: { common: 0.30, uncommon: 0.38, rare: 0.27, legendary: 0.05 }
+  };
+  const LEGENDARY_IDS = new Set(["covenant_m1","covenant_m6","covenant_m11","covenant_m16","m139","m140","m42","cb34","t35","t44","t54","m61","cb07"]);
+  const RARE_IDS = new Set(["covenant_s1","covenant_s2","covenant_s3","covenant_s4","s4","s1","s2","s6","s9","s15","t3","t6","t23","t33","x19","s62"]);
+  function getCardRarity(c) {
+    if (!c) return "common";
+    if (LEGENDARY_IDS.has(c.id) || (c.lv && c.lv >= 9)) return "legendary";
+    if (c.type === "bind" || RARE_IDS.has(c.id) || (c.lv && c.lv >= 7)) return "rare";
+    if ((c.lv && c.lv >= 5) || c.subtype === "Equip" || c.subtype === "Continuous" || (c.type === "monster" && c.isEffect && (c.atk >= 1500 || c.def >= 1700))) return "uncommon";
+    return "common";
+  }
+  const CAMP_RIVALS = [
+    // Tier 1 (Rookies)
+    { id: 1, tier: 1, name: "Pip the Page",       theme: "Squire Basics",       deckIdx: 0, diff: "easy",   req: 1, rewardId: "m7" },
+    { id: 2, tier: 1, name: "Mara the Scribe",    theme: "Insects & Plants",    deckIdx: 1, diff: "easy",   req: 1, rewardId: "m28", customDeck: ["m3","m65","m65","cb19","cb19","cb24","cb24","m141","m142","x7","x7","x10","x10","x11","x15","x15","x17","x20","x20","s46","s46","s50","s50","s52","s52","s53","s53","t4","t5","t5","t7","t8","t8","t9","t10","t10","t17","t19","t30","t51","t52","t54","t56","in01","in02","in03","pl01","pl02","pl03","pl04"] },
+    { id: 3, tier: 1, name: "Brak the Forager",   theme: "Wild Pack",           deckIdx: 2, diff: "easy",   req: 1, rewardId: "m68" },
+    { id: 4, tier: 1, name: "Toby the Tinker",    theme: "Scrap Bots",          deckIdx: 3, diff: "easy",   req: 1, rewardId: "m102" },
+    { id: 5, tier: 1, name: "Sgt. Ironhelm",      theme: "Keep Gatekeeper",     deckIdx: 0, diff: "medium", req: 3, rewardId: "s28", gatekeeper: true },
+    // Tier 2 (Specialists)
+    { id: 6, tier: 2, name: "Vex of the Alley",   theme: "Crypt & Swarm",       deckIdx: 4, diff: "medium", req: 1, rewardId: "m43" },
+    { id: 7, tier: 2, name: "Fern the Warden",    theme: "Beasts & Growth",     deckIdx: 2, diff: "medium", req: 1, rewardId: "s35" },
+    { id: 8, tier: 2, name: "Cogwright Ren",      theme: "Foundry Armor",       deckIdx: 3, diff: "medium", req: 1, rewardId: "s32" },
+    { id: 9, tier: 2, name: "Lyra Star-Weaver",   theme: "Spellcraft Buffers",  deckIdx: 1, diff: "medium", req: 1, rewardId: "s31" },
+    { id:10, tier: 2, name: "Dusk-Blade Vance",   theme: "Shadow Gatekeeper",   deckIdx: 4, diff: "medium", req: 3, rewardId: "s29", gatekeeper: true },
+    // Tier 3 (Bind & Control)
+    { id:11, tier: 3, name: "Archivist Sol",      theme: "Starweave Control",   deckIdx: 1, diff: "hard",   req: 1, rewardId: "s4" },
+    { id:12, tier: 3, name: "Captain Siege",      theme: "Vanguard Binds",      deckIdx: 0, diff: "hard",   req: 1, rewardId: "bd03" },
+    { id:13, tier: 3, name: "Alpha Fen",          theme: "Apex Pack",           deckIdx: 2, diff: "hard",   req: 1, rewardId: "bd07" },
+    { id:14, tier: 3, name: "Forgemaster Kael",   theme: "Mecha Fortress",      deckIdx: 3, diff: "hard",   req: 1, rewardId: "bd13" },
+    { id:15, tier: 3, name: "Lich-Tender Orin",   theme: "Bind Gatekeeper",     deckIdx: 4, diff: "hard",   req: 3, rewardId: "s62", gatekeeper: true },
+    // Tier 4 (Covenant Bosses & Champion)
+    { id:16, tier: 4, name: "Pyre Herald Ignis",  theme: "Pyre-Covenant",       deckIdx: 1, diff: "hard",   req: 1, rewardId: "covenant_s1" },
+    { id:17, tier: 4, name: "Tide-Caller Mera",   theme: "Tide-Covenant",       deckIdx: 2, diff: "hard",   req: 1, rewardId: "covenant_s2" },
+    { id:18, tier: 4, name: "Mason Lord Garrick", theme: "Vanguard-Covenant",   deckIdx: 0, diff: "hard",   req: 1, rewardId: "covenant_s3" },
+    { id:19, tier: 4, name: "Regent Nyx",         theme: "Hex-Covenant",        deckIdx: 4, diff: "hard",   req: 1, rewardId: "covenant_s4" },
+    { id:20, tier: 4, name: "Grand Champion",     theme: "Covenant Sovereign",  deckIdx: 0, diff: "hard",   req: 3, rewardId: "covenant_m1", gatekeeper: true }
+  ];
+
+  function defaultStarterTrunk() {
+    // 50-card starting trunk built from Knight's Keep (40) + 10 extra varied commons/uncommons
+    const base = STARTERS[0].cards.slice();
+    const extras = ["m22","m23","m43","m45","m66","m68","m102","m108","s10","t12"];
+    return base.concat(extras).slice(0, 50);
+  }
+  function loadCamp() {
+    try {
+      const r = JSON.parse(localStorage.getItem(CAMP_KEY));
+      if (r && Array.isArray(r.trunk) && r.trunk.length >= 40) return r;
+    } catch (_) {}
+    const trunk = defaultStarterTrunk();
+    return { coins: 0, wins: {}, trunk, deck: trunk.slice(0, 40) };
+  }
+  let CAMP = loadCamp();
+  function saveCamp() { try { localStorage.setItem(CAMP_KEY, JSON.stringify(CAMP)); } catch (_) {} }
+
+  function addCardToTrunk(cardId) {
+    const c = byId(cardId);
+    if (!c) return { added: false, refund: 0, rarity: "common", name: cardId };
+    const rar = getCardRarity(c);
+    const limit = getCardLimit(c);
+    const owned = CAMP.trunk.filter(x => x === cardId).length;
+    if (owned >= limit) {
+      const refund = DUPE_REFUND[rar] || 1;
+      CAMP.coins += refund;
+      return { added: false, refund, rarity: rar, name: c.name, card: c };
+    }
+    CAMP.trunk.push(cardId);
+    return { added: true, refund: 0, rarity: rar, name: c.name, card: c };
+  }
+  function rollCardByOdds(odds) {
+    const r = Math.random();
+    let targetRar = "common";
+    if (r < odds.legendary) targetRar = "legendary";
+    else if (r < odds.legendary + odds.rare) targetRar = "rare";
+    else if (r < odds.legendary + odds.rare + odds.uncommon) targetRar = "uncommon";
+    const pool = CARDS.filter(c => getCardRarity(c) === targetRar);
+    const pickPool = pool.length ? pool : CARDS;
+    return pickPool[Math.floor(Math.random() * pickPool.length)];
+  }
+  function isRivalUnlocked(idx) {
+    if (idx === 0) return true;
+    const prev = CAMP_RIVALS[idx - 1];
+    return (CAMP.wins[prev.id] || 0) >= prev.req;
+  }
+  function getHighestUnlockedTier() {
+    let t = 1;
+    for (let i = 0; i < CAMP_RIVALS.length; i++) {
+      if (isRivalUnlocked(i)) t = Math.max(t, CAMP_RIVALS[i].tier);
+    }
+    return t;
+  }
+
+  function renderCampaign() {
+    $("camp-coins").textContent = "💰 " + CAMP.coins + " Coins";
+    $("camp-tier-pill").textContent = "Tier " + getHighestUnlockedTier() + "/4";
+    $("camp-trunk-pill").textContent = "Trunk: " + CAMP.trunk.length + " cards";
+    document.querySelectorAll("[data-ctier]").forEach(b => b.classList.toggle("active-tab", Number(b.dataset.ctier) === campTierTab));
+    const el = $("camp-rivals"); el.innerHTML = "";
+    CAMP_RIVALS.forEach((rv, idx) => {
+      if (rv.tier !== campTierTab) return;
+      const unlocked = isRivalUnlocked(idx);
+      const w = CAMP.wins[rv.id] || 0;
+      const cleared = w >= rv.req;
+      const rewCard = byId(rv.rewardId);
+      const rar = rewCard ? getCardRarity(rewCard) : "common";
+      const card = document.createElement("div");
+      card.className = "rival-card" + (rv.gatekeeper ? " gatekeeper" : "") + (cleared ? " cleared" : "") + (!unlocked ? " locked" : "");
+      card.innerHTML =
+        '<div class="row between"><strong>#' + rv.id + " " + rv.name + '</strong><span class="pill">' + w + "/" + rv.req + (cleared ? " ✓" : "") + "</span></div>" +
+        '<div class="muted">' + rv.theme + (rv.gatekeeper ? " • GATEKEEPER" : "") + "</div>" +
+        '<div style="font-size:0.78rem;">Reward: <strong>' + (rewCard ? rewCard.name : "Random") + '</strong> <span class="rarity-badge rar-' + rar + '">' + rar + "</span></div>";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = unlocked ? (cleared ? "small ok" : "small primary") : "small";
+      btn.textContent = unlocked ? (cleared ? "Rematch" : "Duel") : "Locked";
+      btn.disabled = !unlocked;
+      btn.onclick = () => startCampaignDuel(rv);
+      card.appendChild(btn);
+      el.appendChild(card);
+    });
+  }
+
+  function playCampaignStartTransition(onReady) {
+    const flashEl = $("camp-flash");
+    const wrapEl = document.querySelector(".wrap");
+    if (flashEl) { flashEl.classList.remove("flash"); void flashEl.offsetWidth; flashEl.classList.add("flash"); }
+    if (wrapEl) { wrapEl.classList.remove("cam-spin-intro"); void wrapEl.offsetWidth; wrapEl.classList.add("cam-spin-intro"); }
+    if (typeof onReady === "function") onReady();
+    setTimeout(() => {
+      if (wrapEl) wrapEl.classList.remove("cam-spin-intro");
+      if (flashEl) flashEl.classList.remove("flash");
+    }, 1400);
+  }
+
+  function startCampaignDuel(rv) {
+    const setupAndInit = () => {
+      isCampaign = true; isSolo = true; isSoloCoin = false; activeRival = rv;
+      soloDiff = rv.diff; role = "host"; oppName = rv.name;
+      ensureCampDecks();
+      const activeCD = CAMP.decks[CAMP.activeDeckIdx] || CAMP.decks[0];
+      const baseCards = (activeCD.cards && activeCD.cards.length >= 40) ? activeCD.cards : (CAMP.deck && CAMP.deck.length >= 40 ? CAMP.deck : STARTERS[0].cards);
+      const pCards = shuffleDeck(baseCards.slice(0, 60));
+      const cCards = shuffleDeck(Array.isArray(rv.customDeck) && rv.customDeck.length >= 40 ? rv.customDeck.slice(0, 40) : (STARTERS[rv.deckIdx] || STARTERS[0]).cards);
+      initDuel(true, $("p-name").value.trim() || "You", rv.name, 0, rv.deckIdx, pCards, cCards);
+    };
+    const totalWins = Object.values((CAMP && CAMP.wins) || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+    if (!CAMP.introShown && totalWins === 0) {
+      const starterDeck = STARTERS[0];
+      const wrap = document.createElement("div");
+      wrap.className = "row";
+      wrap.style.justifyContent = "center";
+      wrap.style.marginTop = "10px";
+      const duelBtn = document.createElement("button");
+      duelBtn.type = "button";
+      duelBtn.className = "primary";
+      duelBtn.textContent = "Let's Duel!";
+      duelBtn.onclick = () => {
+        closeModal();
+        CAMP.introShown = true;
+        ensureCampDecks();
+        const activeCD = CAMP.decks[CAMP.activeDeckIdx] || CAMP.decks[0];
+        if (!activeCD.cards || activeCD.cards.length < 40) {
+          activeCD.cards = starterDeck.cards.slice();
+          activeCD.extra = (starterDeck.extra || []).slice(0, MAX_EXTRA_BINDS);
+          CAMP.deck = activeCD.cards.slice();
+        }
+        saveCamp();
+        playCampaignStartTransition(setupAndInit);
+      };
+      wrap.appendChild(duelBtn);
+      modal(
+        rv.name + " — First Duel",
+        `"Looks like it's your first time stepping up to a real duel."\n\n"Here—take this deck (${starterDeck.name}) so you're not going in empty-handed."\n\n"Let's duel and see what you can do!"`,
+        wrap,
+        false
+      );
+      return;
+    }
+    if (rv.id === 2 && !CAMP.intro2Shown) {
+      const prevName = (CAMP_RIVALS[0] && CAMP_RIVALS[0].name) ? CAMP_RIVALS[0].name : "him";
+      const wrap2 = document.createElement("div");
+      wrap2.className = "row";
+      wrap2.style.justifyContent = "center";
+      wrap2.style.marginTop = "10px";
+      const duelBtn2 = document.createElement("button");
+      duelBtn2.type = "button";
+      duelBtn2.className = "primary";
+      duelBtn2.textContent = "Let's Duel!";
+      duelBtn2.onclick = () => {
+        closeModal();
+        CAMP.intro2Shown = true;
+        saveCamp();
+        playCampaignStartTransition(setupAndInit);
+      };
+      wrap2.appendChild(duelBtn2);
+      modal(
+        rv.name + " — Level 2",
+        `"Ha, so you beat ${prevName}? He was just a wimp! Prepare yourself for the power of the insects!"`,
+        wrap2,
+        false
+      );
+      return;
+    }
+    setupAndInit();
+  }
+
+  function handleCampaignResult(iWon) {
+    if (!isCampaign || !activeRival) return "";
+    const rv = activeRival;
+    const lines = [];
+    if (iWon) {
+      CAMP.coins += 20;
+      lines.push("Victory! +20 Coins");
+      const prevWins = CAMP.wins[rv.id] || 0;
+      CAMP.wins[rv.id] = prevWins + 1;
+      if (prevWins === 0 && rv.rewardId) {
+        const res = addCardToTrunk(rv.rewardId);
+        lines.push("Featured Reward: " + res.name + " [" + res.rarity.toUpperCase() + "]" + (res.refund ? (" (Dupe +" + res.refund + " Coins)") : " added to trunk!"));
+      }
+      const drop = rollCardByOdds(TIER_DROP_ODDS[rv.tier] || TIER_DROP_ODDS[1]);
+      const dRes = addCardToTrunk(drop.id);
+      lines.push("Battle Drop: " + dRes.name + " [" + dRes.rarity.toUpperCase() + "]" + (dRes.refund ? (" (Dupe +" + dRes.refund + " Coins)") : " added to trunk!"));
+      if (rv.gatekeeper && prevWins + 1 === rv.req && rv.tier < 4) {
+        lines.push("🎉 TIER " + (rv.tier + 1) + " UNLOCKED!");
+      }
+    } else {
+      CAMP.coins += 5;
+      lines.push("Defeat — +5 Coins");
+    }
+    saveCamp();
+    return lines.join("\n");
+  }
+
+  function openBoosterShop() {
+    const wrap = document.createElement("div"); wrap.className = "pack-grid";
+    PACK_DEFS.forEach(p => {
+      const box = document.createElement("div"); box.className = "pack-card";
+      box.innerHTML = "<strong>" + p.name + '</strong><div class="muted" style="margin:4px 0;">' + p.desc + '</div><div style="color:var(--gold);font-weight:900;margin-bottom:6px;">' + p.cost + " Coins</div>";
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "small ok"; btn.textContent = "Buy Pack";
+      btn.disabled = CAMP.coins < p.cost;
+      btn.onclick = () => {
+        if (CAMP.coins < p.cost) return;
+        CAMP.coins -= p.cost;
+        const results = [];
+        for (let i = 0; i < 5; i++) {
+          const card = rollCardByOdds(p.odds);
+          results.push(addCardToTrunk(card.id));
+        }
+        saveCamp(); renderCampaign();
+        const resTxt = results.map(r => "• " + r.name + " [" + r.rarity.toUpperCase() + "]" + (r.refund ? (" → Dupe +" + r.refund + "c") : " (New)")).join("\n");
+        modal(p.name + " Opened!", "Coins left: " + CAMP.coins + "\n\n" + resTxt, null, true, openBoosterShop);
+      };
+      box.appendChild(btn); wrap.appendChild(box);
+    });
+    modal("Booster Shop (💰 " + CAMP.coins + " Coins)", "Every pack contains 5 cards. Dupes past the ban/limit cap auto-refund coins.", wrap, true);
+  }
+
+  function openCampaignDeckModal() {
+    const counts = {};
+    CAMP.trunk.forEach(id => counts[id] = (counts[id] || 0) + 1);
+    const wrap = document.createElement("div"); wrap.className = "gy-list";
+    const info = document.createElement("div"); info.className = "muted";
+    info.textContent = "Active Deck: " + CAMP.deck.length + " / 40–60 cards. (Tap to toggle in/out of deck)";
+    wrap.appendChild(info);
+    Object.keys(counts).forEach(id => {
+      const c = byId(id); if (!c) return;
+      const inDeck = CAMP.deck.filter(x => x === id).length;
+      const maxUse = Math.min(counts[id], getCardLimit(c));
+      const row = document.createElement("div"); row.className = "pick-item";
+      row.innerHTML = "<span><strong>" + c.name + '</strong> <span class="rarity-badge rar-' + getCardRarity(c) + '">' + getCardRarity(c)[0] + '</span> <span class="muted">(' + inDeck + "/" + maxUse + ")</span></span>";
+      const btns = document.createElement("div"); btns.className = "row";
+      const bAdd = document.createElement("button"); bAdd.type = "button"; bAdd.className = "small ok"; bAdd.textContent = "+";
+      bAdd.disabled = inDeck >= maxUse || CAMP.deck.length >= 60;
+      bAdd.onclick = () => { CAMP.deck.push(id); saveCamp(); openCampaignDeckModal(); };
+      const bRem = document.createElement("button"); bRem.type = "button"; bRem.className = "small"; bRem.textContent = "-";
+      bRem.disabled = inDeck <= 0 || CAMP.deck.length <= 40;
+      bRem.onclick = () => { const i = CAMP.deck.indexOf(id); if (i !== -1) { CAMP.deck.splice(i, 1); saveCamp(); openCampaignDeckModal(); } };
+      btns.append(bAdd, bRem); row.appendChild(btns); wrap.appendChild(row);
+    });
+    modal("Campaign Trunk & Deck", "Banned/Limited rules are enforced in Campaign.", wrap, true);
+  }
+
+  $("go-campaign").onclick = () => { isCampaign = false; renderCampaign(); show("s-campaign"); };
+  document.querySelectorAll("[data-ctier]").forEach(btn => btn.onclick = () => { campTierTab = Number(btn.dataset.ctier); renderCampaign(); });
+  $("btn-camp-shop").onclick = openBoosterShop;
+  $("btn-camp-deck").onclick = () => { ensureCampDecks(); isCampDB = true; dbSlot = CAMP.activeDeckIdx || 0; dbFilter = "all"; dbEffectFilter = "all"; dbSubtypeFilter = "all"; dbAttrFilter = "all"; dbRangeFilter = "all"; dbClassFilter = "all"; dbSort = "default"; dbSearch = ""; $("db-search").value = ""; show("s-db"); };
+
+  if ($("btn-force-sync")) {
+    $("btn-force-sync").onclick = () => {
+      if (isSolo || !G || matchClosed) return;
+      waitingForTrap = false;
+      pendingFlipPause = false;
+      bannerLock = false;
+      if (mqttClient && !mqttClient.connected && typeof mqttClient.reconnect === "function") {
+        try { mqttClient.reconnect(); } catch (_) {}
+      }
+      if (matchTopic && mqttClient) {
+        try { mqttClient.subscribe(matchTopic); } catch (_) {}
+      }
+      publishStateNow(null, []);
+      showFXCallout("Synced! Re-sent board state.");
+      renderDuel();
+    };
+  }
 
   window.addEventListener("beforeunload", notifyMatchLeave);
 })();
